@@ -1209,6 +1209,8 @@ async def converse_turn(body: ConverseRequest, request: Request, tasks: Backgrou
             info = {"participant": body.participant or "anon", "persona": body.persona,
                     "synthetic": body.synthetic}
         s, reply = converse.start(body.language, study=info, consent=body.consent or bool(info))
+        if body.action.startswith("prefill:") and body.text:  # a landing-page chip: an answer like any other
+            reply = converse.prefill(s, body.action[len("prefill:"):], body.text, reply) or reply
         token = secrets.token_urlsafe(24)
         s["token_hash"] = _token_hash(token)
         tasks.add_task(_persist, s)

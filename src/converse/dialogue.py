@@ -656,6 +656,37 @@ TENURE_HINT = {
 }
 
 
+PREFILL_FIELDS = ("work", "loan_amount")  # what a landing-page chip may fill
+
+
+def prefill(s, field, text, opening):
+    """A landing-page chip ("Driver", "1 lakh") tapped before the call: its words are treated as the caller's
+    answer to that question. They go through the same check() as speech, are stored as validated ("to confirm",
+    never confirmed) and are read back with everything else. Returns the opening reply (greeting, what was
+    understood, the first open question), or None when the chip can't be used, in which case the call starts as
+    usual."""
+    text = (text or "").strip()[:200]
+    if field not in PREFILL_FIELDS or not text or s["state"] != COLLECTING or s["answers"] or s["pending"]:
+        return None
+    first, question = s["asking"], BY_KEY[s["asking"]][s["lang"]]
+    if not opening.endswith(question):
+        return None
+    s["changed"] = set()
+    s["asking"] = field  # checked as an answer to its own question
+    try:
+        problem = offer(s, field, text, text, "collect")
+    finally:
+        s["asking"] = first
+    if problem or (field not in s["answers"] and not s["pending"]):
+        s["pending"].clear()
+        return None
+    s["prefilled"] = field
+    s["history"].append(("Caller", text))
+    reply = opening[:-len(question)] + _advance(s, None, _understood(s, [field]) if field in s["answers"] else "")
+    s["history"].append(("Saathi", reply))
+    return reply
+
+
 def _understood(s, got):
     """A short acknowledgement of the answers just understood: "Theek hai, ₹1,50,000, 24 mahine, ₹35,000
     kamaai. " Every value is one our code validated; nothing is confirmed by saying it."""

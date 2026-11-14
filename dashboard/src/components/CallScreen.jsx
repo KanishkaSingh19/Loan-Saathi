@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError, converse, reportLatency, speak, transcribe, Unauthorized } from "../api";
 import { fetchClip, looksLikeEcho, openLiveMic, playPcm, speakStream, VOICE_LEVEL } from "../liveVoice";
 import { startRecording } from "../recorder";
-import { SAID_LABELS } from "../constants";
+import { chipStart, SAID_LABELS, START_CHIPS } from "../constants";
 import AdvisorPanel from "./AdvisorPanel";
 import Assessment from "./Assessment";
 import OfferCheck from "./OfferCheck";
@@ -227,7 +227,7 @@ export default function CallScreen({ apiKey, onUnauthorized, onOpenPrescreen, st
     if (state.new_call) await begin({ hands: !!mic.current });  // "start a new check": a fresh call
   };
 
-  const begin = async ({ typing = false, hands = false } = {}) => {
+  const begin = async ({ typing = false, hands = false, chip = null } = {}) => {
     if (typing) setVoiceOn(false);
     focusInput.current = typing;
     stopSpeaking();
@@ -242,9 +242,12 @@ export default function CallScreen({ apiKey, onUnauthorized, onOpenPrescreen, st
         setLang(callLang);
         setSttFailures(0);
       }
-      const r = await converse(apiKey, "", "", callLang, "",
+      const r = await converse(apiKey, "", chip?.text || "", callLang, chip?.action || "",
         studyMode && studyInfo ? { participant: studyInfo.participant, persona: studyInfo.persona, consent: true }
           : { consent });
+      if (chip?.text && r.answers && Object.keys(r.answers).length) {
+        setMessages([{ who: "caller", text: chip.text }]);  // the chip's words, shown as what the caller said
+      }
       await handle(r.reply, r);
       if (voiceRef.current && !fillerCache[callLang]) {
         fetchClip(apiKey, FILLER[callLang], callLang).then((c) => (fillerCache[callLang] = c)).catch(() => {});
@@ -476,6 +479,9 @@ export default function CallScreen({ apiKey, onUnauthorized, onOpenPrescreen, st
             Talk to Saathi in your own words. It will understand your financial situation, check affordability, and
             help you explore safer options.
           </p>
+          <p className="hero-concrete">
+            Find out if a ₹1.5 lakh loan is safe for you, in Hindi, Hinglish or English, in about 13 short answers.
+          </p>
           <div className="landing-cta">
             <button type="button" className="talk-button" disabled={leaving} onClick={() => go({ hands: true })}>
               <span className="talk-icon" aria-hidden="true">
@@ -494,7 +500,24 @@ export default function CallScreen({ apiKey, onUnauthorized, onOpenPrescreen, st
               </button>
             ))}
           </div>
+          <div className="start-chips" aria-label="Start with one answer">
+            {[["work", "I am a"], ["loan_amount", "I need"]].map(([field, lead]) => (
+              <div key={field} className="chip-row" role="group" aria-label={lead}>
+                <span className="chip-lead">{lead}</span>
+                {START_CHIPS[field].map((chip) => (
+                  <button key={chip.label} type="button" className="chip" disabled={leaving}
+                    onClick={() => go({ typing: true, chip: chipStart(field, chip, lang) })}>
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+            ))}
+            <p className="chip-note">Saathi will check this with you before anything is estimated.</p>
+          </div>
           {error && <p className="call-error" role="alert">{error}</p>}
+          <p className="hero-trust">
+            Free · No sign-up · Your answers go to no one unless you ask for a loan advisor
+          </p>
           <p className="hero-disclaimer">This is an estimated pre-screening, not a lender approval.</p>
         </section>
       </main>

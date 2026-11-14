@@ -86,3 +86,30 @@ export const friendly = (s) => String(s).replace(FRIENDLY_RE, (m) => FRIENDLY[m]
 // Values the agent sends for questions the caller skipped.
 export const isBlank = (v) =>
   v === undefined || v === null || v === "" || String(v).includes("{{");
+
+// Landing-page chips. Tapping one starts the call with its words as the caller's first answer: the server runs
+// them through the same validation as speech, stores them "to confirm", and reads them back with the rest.
+export const START_CHIPS = {
+  work: [
+    { label: "Shop owner", hi: "Apni dukaan hai", en: "I run my own shop" },
+    { label: "Driver", hi: "Driver hoon", en: "I am a driver" },
+    { label: "Farmer", hi: "Kheti karta hoon", en: "I am a farmer" },
+    { label: "Salaried", hi: "Naukri karta hoon", en: "I have a salaried job" },
+    { label: "Daily-wage", hi: "Dihadi mazdoori karta hoon", en: "I do daily-wage labour" },
+  ],
+  loan_amount: [
+    { label: "₹50,000", hi: "50 hazaar", en: "50 thousand" },
+    { label: "₹1 lakh", hi: "1 lakh", en: "1 lakh" },
+    { label: "₹3 lakh", hi: "3 lakh", en: "3 lakh" },
+  ],
+};
+
+/**
+ * What a tapped chip sends when the call starts.
+ * @param {"work" | "loan_amount"} field
+ * @param {{ label: string, hi: string, en: string }} chip
+ * @param {string} lang
+ */
+export function chipStart(field, chip, lang) {
+  return { action: `prefill:${field}`, text: lang === "en" ? chip.en : chip.hi };
+}
