@@ -97,3 +97,26 @@ export function safetyRows(safety) {
   const checks = (safety?.checks || []).map((c) => ({ ...c, mark: CHECK_MARKS[c.state] || CHECK_MARKS.na }));
   return { checks, paused: checks.some((c) => c.state === "fail") };
 }
+
+/**
+ * What opens under a reason: the caller's own words for the answers it used, and the rule or model factor.
+ * Null when the server sent neither (older saved results), so the reason then shows as plain text.
+ * @param {{ basis?: string, quotes?: { label: string, said: string }[] } | null | undefined} item
+ */
+export function evidenceFor(item) {
+  const quotes = (item?.quotes || []).filter((q) => q && q.said && q.label)
+    .map((q) => ({ label: q.label, said: String(q.said) }));
+  const basis = item?.basis || "";
+  return basis || quotes.length ? { quotes, basis } : null;
+}
+
+/**
+ * "All 14 numbers checked against your answers and our rules", only when the server's check ran and passed.
+ * N is the server's own count of comparisons; a failed or missing check shows nothing.
+ * @param {{ checked?: number, passed?: boolean, against_answers?: boolean } | null | undefined} check
+ */
+export function numbersCheckText(check) {
+  if (!check || check.passed !== true || !(check.checked > 0)) return "";
+  const against = check.against_answers ? "your answers and our rules" : "our rules";
+  return `All ${check.checked} numbers checked against ${against}`;
+}

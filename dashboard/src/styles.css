@@ -438,3 +438,13 @@ pre { margin: 10px 0 0; padding: 12px; background: var(--panel-2); border: 1px s
 
 /* "Question 3 of 9" under the orb, while Saathi is collecting answers. */
 .progress-line { margin: 2px 0 0; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: var(--muted, #6b6880); }
+
+/* A reason that opens to its evidence (the caller's words and the rule or model factor). */
+.reason > summary { cursor: pointer; list-style: none; }
+.reason > summary::-webkit-details-marker { display: none; }
+.reason > summary::after { content: " Show evidence"; font-size: 12px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.reason[open] > summary::after { content: " Hide evidence"; }
+.reason-evidence { margin: 6px 0 4px; padding: 8px 12px; border-left: 3px solid var(--line, #e6e3f1); font-size: 13px; }
+.reason-evidence ul { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 4px; }
+.reason-evidence p { margin: 0; color: var(--muted, #6b6588); }
+.numbers-checked { margin: 12px 0 0; font-size: 13px; font-weight: 600; color: var(--good, #15803d); }

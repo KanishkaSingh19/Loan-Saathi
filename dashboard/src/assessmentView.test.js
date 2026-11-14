@@ -90,3 +90,23 @@ test("borrowing picture reads income, obligations, loan, then the totals", () =>
     ["monthly_income", "existing_emi", "requested_loan", "new_emi", "total_obligations", "remaining_income"]);
   assert.deepEqual(rows.filter((r) => r.total).map((r) => r.key), ["total_obligations", "remaining_income"]);
 });
+
+test("a reason opens to the caller's words and the rule behind it", async () => {
+  const { evidenceFor } = await import("./assessmentView.js");
+  const e = evidenceFor({ basis: "Affordability rule: all your EMIs together must stay within 50% of your monthly income.",
+    quotes: [{ field: "monthly_income", label: "Monthly income", said: "35 hazaar kamata hoon" }, { label: "Tenure", said: "" }] });
+  assert.deepEqual(e.quotes, [{ label: "Monthly income", said: "35 hazaar kamata hoon" }]);
+  assert.ok(e.basis.startsWith("Affordability rule:"));
+  assert.equal(evidenceFor({ text: "an older saved reason" }), null);
+  assert.equal(evidenceFor(null), null);
+});
+
+test("the checked line appears only when the server's check passed, with its own count", async () => {
+  const { numbersCheckText } = await import("./assessmentView.js");
+  assert.equal(numbersCheckText({ checked: 14, passed: true, against_answers: true }),
+    "All 14 numbers checked against your answers and our rules");
+  assert.equal(numbersCheckText({ checked: 9, passed: true, against_answers: false }), "All 9 numbers checked against our rules");
+  assert.equal(numbersCheckText({ checked: 14, passed: false, mismatches: ["New EMI"] }), "");
+  assert.equal(numbersCheckText({ checked: 0, passed: true }), "");
+  assert.equal(numbersCheckText(undefined), "");
+});

@@ -635,6 +635,13 @@ def decide(applicant, risk=None, context=None):
     except Exception as e:  # noqa: BLE001  (the decision must never fail on its explanation)
         print(f"[assessment] could not build: {type(e).__name__}: {e}", flush=True)
         result["assessment"] = None
+    if result["assessment"]:
+        try:
+            result["assessment"]["numbers_check"] = assessment.check_numbers(result, applicant)
+        except Exception as e:  # noqa: BLE001  (a failed check is reported as not checked, never as checked)
+            print(f"[assessment] number check could not run: {type(e).__name__}: {e}", flush=True)
+            result["assessment"]["numbers_check"] = {"checked": 0, "passed": False, "mismatches": ["check failed"],
+                                                     "against_answers": False}
     path = (result["assessment"] or {}).get("path_to_yes") or []
     if path:  # the phone agent can tell a declined caller what would change the answer
         result["reply_hint"] += " What would change it (say one or two): " + " ".join(p["text"] for p in path[:2])

@@ -5,6 +5,7 @@ import re
 import time
 import uuid
 
+import assessment as assessment_mod
 import normalize as norm
 import offer as offer_mod
 import simulate as sim_mod
@@ -13,7 +14,7 @@ from scoring import inr
 from .states import (AFFORDABILITY, ASSESSING, COLLECTING, COMPLETED, CONFIRMED, CORRECTION, FINISHED, HANDOFF, NEXT_STEPS,
     NotConfirmed, RECOVERY, RESULT, transition, TRANSITIONS, VERIFYING, WHAT_IF)
 from .fields import (BACK, BY_KEY, DONT_KNOW, HISTORY, HUMAN, KEYS, LABELS, LOW_EMI, MAX_CORRECTIONS, MAX_EMI, MAX_TRIES, MONEY, NO,
-    NUMERIC, REQUIRED, whatif_amounts, whatif_request, WRONG_WORDS, YES)
+    NUMERIC, REQUIRED, TITLES, whatif_amounts, whatif_request, WRONG_WORDS, YES)
 from .texts import (CLARIFY, HELP, INTENT_PROMPT, INTENT_SCHEMA, LANGUAGE_RULES, NO_SAVE, PROBLEMS, RECOVER_AFTER,
     _repeat_money, RESULT_FOLLOWUP, RESULT_PROMPT, RESULT_SCHEMA, SAVE_OK, SAY, SKIP_WORDS)
 from .validation import _open, fmt, is_last_question, mentioned_field, next_field, valid
@@ -507,6 +508,7 @@ async def _assess(s, env):
         print(f"[converse {s['id']}] assessment failed: {type(e).__name__}: {e}", flush=True)
         reply = _enter_recovery(s, VERIFYING, "assessment failed")
         return SAY["assess_failed"][s["lang"]] if s["state"] == RECOVERY else reply
+    _attach_evidence(s, result, applicant)
     pid = uuid.uuid4().hex[:12]
     result["prescreen_id"] = pid
     env["save"](pid, {**body, "source": "web-call", "session_id": s["id"]}, applicant, result, details)
@@ -529,6 +531,24 @@ async def _assess(s, env):
     if not reply:
         reply = _fallback_result(result, s["lang"])
     return reply + RESULT_FOLLOWUP.get(result["decision"], {}).get(s["lang"], "")
+
+
+def _attach_evidence(s, result, applicant):
+    """The words the caller said behind each reason, and the number check repeated against the confirmed
+    answers. Nothing here changes the decision; a failure leaves the result as it was."""
+    a = result.get("assessment")
+    if not a:
+        return
+    try:
+        why = a.get("why") or {}
+        for item in why.get("helping", []) + why.get("risk", []):
+            item["quotes"] = [{"field": k, "label": TITLES[k], "said": s["said"][k]}
+                              for k in item.get("uses", []) if s["said"].get(k) and k in s["answers"]]
+        a["numbers_check"] = assessment_mod.check_numbers(result, applicant, s["answers"])
+        if not a["numbers_check"]["passed"]:
+            print(f"[converse {s['id']}] number check mismatches: {a['numbers_check']['mismatches']}", flush=True)
+    except Exception as e:  # noqa: BLE001
+        print(f"[converse {s['id']}] evidence not attached: {type(e).__name__}: {e}", flush=True)
 
 
 def _try_what_if(s, env, text, action):

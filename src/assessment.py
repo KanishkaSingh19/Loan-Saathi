@@ -193,6 +193,84 @@ def _emi_figure(amount, tenure, emi):
             "source_text": SOURCES["calc_range"]}
 
 
+# The rule or model factor behind each reason, shown when a caller opens it.
+RULE_BASIS = {
+    "foir": "Affordability rule: all your EMIs together must stay within {pct}% of your monthly income.",
+    "debt": "Debt rule: what you still owe on other loans may not be more than {months} months of your income.",
+    "model": "Risk model factor: {what}. It reflects how often past borrowers with a similar answer had trouble "
+             "repaying; it is not a judgement about you.",
+}
+# Model features -> the answers they come from, and a plain name for each.
+FACTOR_FIELDS = {
+    "PAST_LOANS": ("past_loans",), "EVER_REFUSED": ("ever_refused",), "EVER_LATE": ("ever_late",),
+    "LATE_LAST_YEAR": ("late_last_year",), "LATE_OVER_MONTH": ("late_over_month",), "OVERDUE_NOW": ("overdue_now",),
+    "DEBT_TO_INCOME": ("other_loans_outstanding", "monthly_income"),
+    "BUREAU_ACTIVE_DEBT": ("other_loans_outstanding",), "BUREAU_ACTIVE_LOANS": ("other_loans_count",),
+    "YEARS_EMPLOYED": ("years_in_work",), "NOT_EMPLOYED": ("work",), "NAME_INCOME_TYPE": ("work",),
+    "OWNS_REALTY": ("housing",), "NAME_HOUSING_TYPE": ("housing",),
+}
+FACTOR_NAMES = {
+    "PAST_LOANS": "how many loans you have taken before", "EVER_REFUSED": "whether a loan was ever refused",
+    "EVER_LATE": "whether an EMI was ever paid late", "LATE_LAST_YEAR": "late EMIs in the last 12 months",
+    "LATE_OVER_MONTH": "EMIs more than a month late", "OVERDUE_NOW": "whether an EMI is overdue now",
+    "DEBT_TO_INCOME": "what you owe compared with your income",
+    "BUREAU_ACTIVE_DEBT": "what you still owe on other loans",
+    "BUREAU_ACTIVE_LOANS": "how many loans are running now", "YEARS_EMPLOYED": "years in your current work",
+    "NOT_EMPLOYED": "your kind of work", "NAME_INCOME_TYPE": "your kind of work", "OWNS_REALTY": "where you live",
+    "NAME_HOUSING_TYPE": "where you live",
+}
+# The answers the "you told us" figures must equal: (name, answer field, figure in the picture).
+ANSWER_FIGURES = (("Monthly income", "monthly_income", "monthly_income"),
+                  ("Requested loan", "loan_amount", "requested_loan"),
+                  ("Repayment period", "tenure_months", "tenure"),
+                  ("Existing EMI", "other_loans_emi", "existing_emi"),
+                  ("Existing debt", "other_loans_outstanding", "existing_debt"))
+
+
+def check_numbers(result, applicant, answers=None):
+    """Recompute every figure the result shows from the applicant inputs and the policy, and compare.
+
+    Returns {"checked": N, "passed": bool, "mismatches": [names], "against_answers": bool}. With `answers` (the
+    confirmed answers of a web call) the figures marked "you told us" are also compared with what the caller
+    confirmed. The dashboard says "All N numbers checked" only when this passed; N is the count of comparisons
+    actually made, so it differs between callers (no existing loans, no offer -> fewer)."""
+    a = (result or {}).get("assessment") or {}
+    pic = a.get("picture")
+    if not pic:
+        return {"checked": 0, "passed": False, "mismatches": ["no figures"], "against_answers": False}
+    income, loan = float(applicant["monthly_income"]), float(applicant["loan_amount"])
+    tenure, existing = int(pic["tenure"]["value"]), float(pic["existing_emi"]["value"])
+    emi = scoring.estimate_emi(loan, tenure)
+    low, high = scoring.emi_range(loan, tenure)
+    room = max(0.0, scoring.MAX_FOIR * income - existing)
+    pairs = [
+        ("Monthly income", pic["monthly_income"]["value"], income),
+        ("Requested loan", pic["requested_loan"]["value"], loan),
+        ("New EMI", pic["new_emi"]["value"], emi),
+        ("New EMI, low end", a["requested_emi"]["low"], low),
+        ("New EMI, high end", a["requested_emi"]["high"], high),
+        ("Total monthly obligations", pic["total_obligations"]["value"], existing + emi),
+        ("Income left", pic["remaining_income"]["value"], income - existing - emi),
+        ("EMI limit", pic["emi_limit"]["value"], scoring.MAX_FOIR * income),
+        ("Room for a new EMI", a["affordability"]["value"], room),
+    ]
+    if a.get("suggested_range"):
+        afford = scoring.affordable_loan(applicant)
+        pairs.append(("Suggested loan, upper end", a["suggested_range"]["high"], afford["loan_amount"]))
+    if result.get("offer_amount"):
+        offer, t = float(result["offer_amount"]), int(result.get("tenure_months") or tenure)
+        o_low, o_high = scoring.emi_range(offer, t)
+        pairs += [("Offer EMI", result["offer_emi"], scoring.estimate_emi(offer, t)),
+                  ("Offer EMI, low end", result["offer_emi_low"], o_low),
+                  ("Offer EMI, high end", result["offer_emi_high"], o_high)]
+    if answers is not None:
+        for name, field, figure in ANSWER_FIGURES:
+            if answers.get(field) is not None and pic.get(figure) and pic[figure].get("source") == "you":
+                pairs.append((f"{name} (your answer)", pic[figure]["value"], float(answers[field])))
+    wrong = [name for name, shown, real in pairs if abs(float(shown) - float(real)) > 0.5001]
+    return {"checked": len(pairs), "passed": not wrong, "mismatches": wrong, "against_answers": answers is not None}
+
+
 def failed(checks):
     return [c for c in checks if c["state"] == "fail"]
 
@@ -358,20 +436,29 @@ def build(applicant, risk, afford, decision, policy, model_up, model_down, check
                      "source_text": SOURCES["rules"] + " (all EMIs within 40% to 50% of income)",
                      "help": HELP["suggested_range"]}
 
+    # Each reason carries its evidence: the rule or model factor behind it (`basis`) and the answers it was
+    # worked out from (`uses`, conversation field names; the web call adds the caller's own words for each).
     helping, against = [], []
+    foir = {"source": "rules", "basis": RULE_BASIS["foir"].format(pct=f"{scoring.MAX_FOIR * 100:.0f}"),
+            "uses": ["loan_amount", "tenure_months", "monthly_income", "other_loans_emi"]}
     if req_emi <= max_new_emi:
         helping.append({"text": f"Requested EMI of {inr(req_emi)}/month is within your estimated affordability "
-                                f"of {inr(max_new_emi)}/month.", "source": "rules"})
+                                f"of {inr(max_new_emi)}/month.", **foir})
     else:
         against.append({"text": f"Requested EMI of {inr(req_emi)}/month is above your estimated affordability "
-                                f"of {inr(max_new_emi)}/month.", "source": "rules"})
+                                f"of {inr(max_new_emi)}/month.", **foir})
     if policy == "debt_over_limit":
         against.append({"text": f"Existing loans add up to more than {debt_limit_months // 12} years of income.",
-                        "source": "rules"})
+                        "source": "rules", "basis": RULE_BASIS["debt"].format(months=debt_limit_months),
+                        "uses": ["other_loans_outstanding", "monthly_income"]})
+
+    def factor(f, t):
+        return {"text": _sentence(t), "source": "model", "uses": list(FACTOR_FIELDS.get(f, ())),
+                "basis": RULE_BASIS["model"].format(what=FACTOR_NAMES.get(f, "this answer"))}
     # The EMI share is already covered by the rule above, in rupees.
-    against += [{"text": _sentence(t), "source": "model"} for f, t in model_up
+    against += [factor(f, t) for f, t in model_up
                 if f != "ANNUITY_TO_INCOME" and not (policy and f in ("DEBT_TO_INCOME", "BUREAU_ACTIVE_DEBT"))]
-    helping += [{"text": _sentence(t), "source": "model"} for f, t in model_down if f != "ANNUITY_TO_INCOME"]
+    helping += [factor(f, t) for f, t in model_down if f != "ANNUITY_TO_INCOME"]
 
     known = [
         ("Monthly income", True, ""),

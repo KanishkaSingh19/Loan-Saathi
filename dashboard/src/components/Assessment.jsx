@@ -1,6 +1,8 @@
 import {
   BAND_TONE,
   completenessGroups,
+  evidenceFor,
+  numbersCheckText,
   pictureRows,
   safetyRows,
   SOURCE_TAGS,
@@ -48,6 +50,34 @@ function Outcome({ outcome, fallback, tone }) {
   );
 }
 
+// One reason. It opens to show the evidence: what the caller said, and the rule or model factor used.
+function Reason({ item }) {
+  const evidence = evidenceFor(item);
+  const line = (
+    <>
+      {item.text} <Source source={item.source} text={SOURCE_TAGS[item.source]} />
+    </>
+  );
+  if (!evidence) return <span>{line}</span>;
+  return (
+    <details className="reason">
+      <summary>{line}</summary>
+      <div className="reason-evidence">
+        {evidence.quotes.length ? (
+          <ul>
+            {evidence.quotes.map((q) => (
+              <li key={q.label}>
+                <span className="muted">{q.label}, you said:</span> <q>{q.said}</q>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {evidence.basis ? <p>{evidence.basis}</p> : null}
+      </div>
+    </details>
+  );
+}
+
 function Why({ why }) {
   if (!why) return null;
   const none = !why.helping?.length && !why.risk?.length;
@@ -63,9 +93,7 @@ function Why({ why }) {
               {why.helping.map((f, i) => (
                 <li key={i}>
                   <span className="mark" aria-hidden="true">✓</span>
-                  <span>
-                    {f.text} <Source source={f.source} text={SOURCE_TAGS[f.source]} />
-                  </span>
+                  <Reason item={f} />
                 </li>
               ))}
             </ul>
@@ -78,9 +106,7 @@ function Why({ why }) {
               {why.risk.map((f, i) => (
                 <li key={i}>
                   <span className="mark" aria-hidden="true">⚠</span>
-                  <span>
-                    {f.text} <Source source={f.source} text={SOURCE_TAGS[f.source]} />
-                  </span>
+                  <Reason item={f} />
                 </li>
               ))}
             </ul>
@@ -227,6 +253,9 @@ export default function Assessment({
               {a.suggested_range ? <Figure label="Suggested loan range" figure={a.suggested_range} /> : null}
               <Figure label="Estimated repayment risk" figure={a.risk} tone={BAND_TONE[a.risk?.band]} />
             </div>
+            {numbersCheckText(a.numbers_check) ? (
+              <p className="numbers-checked"><span aria-hidden="true">✓</span> {numbersCheckText(a.numbers_check)}</p>
+            ) : null}
           </section>
 
           <Why why={a.why} />
