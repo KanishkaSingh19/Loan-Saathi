@@ -7,6 +7,7 @@ import AdvisorPanel from "./AdvisorPanel";
 import Assessment from "./Assessment";
 import OfferCheck from "./OfferCheck";
 import { documentsFor, resultHero } from "../resultView";
+import { progressText } from "../stages";
 import { StudySetup, StudySurvey } from "./Study";
 
 // Browser web call. Live: mic -> Gnani streaming STT (/ws/stt, its VAD ends each turn) -> Gemini + our
@@ -553,6 +554,9 @@ export default function CallScreen({ apiKey, onUnauthorized, onOpenPrescreen, st
           <p className="orb-word" aria-live="polite">{phase ? phase.word : active ? (live ? "Listening" : "Tap to speak")
             : call ? "Call ended" : ""}</p>
           <p className="orb-text">{phase ? phase.text : active && !live ? "Tap the circle, speak, then tap again" : ""}</p>
+          {active && progressText(call?.progress) ? (
+            <p className="progress-line">{progressText(call.progress)}</p>
+          ) : null}
           {lastSaathi ? <p className="caption">{lastSaathi}</p> : null}
         </div>
 

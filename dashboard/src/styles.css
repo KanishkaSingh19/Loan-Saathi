@@ -435,3 +435,6 @@ pre { margin: 10px 0 0; padding: 12px; background: var(--panel-2); border: 1px s
 .scale { display: flex; flex-wrap: wrap; gap: 6px; }
 .scale input { position: absolute; opacity: 0; pointer-events: none; }
 .scale label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* "Question 3 of 9" under the orb, while Saathi is collecting answers. */
+.progress-line { margin: 2px 0 0; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: var(--muted, #6b6880); }

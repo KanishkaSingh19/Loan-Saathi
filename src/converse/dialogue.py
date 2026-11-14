@@ -16,7 +16,7 @@ from .fields import (BACK, BY_KEY, DONT_KNOW, HISTORY, HUMAN, KEYS, LABELS, LOW_
     NUMERIC, REQUIRED, whatif_amounts, whatif_request, WRONG_WORDS, YES)
 from .texts import (CLARIFY, HELP, INTENT_PROMPT, INTENT_SCHEMA, LANGUAGE_RULES, NO_SAVE, PROBLEMS, RECOVER_AFTER,
     _repeat_money, RESULT_FOLLOWUP, RESULT_PROMPT, RESULT_SCHEMA, SAVE_OK, SAY, SKIP_WORDS)
-from .validation import fmt, is_last_question, mentioned_field, next_field, valid
+from .validation import _open, fmt, is_last_question, mentioned_field, next_field, valid
 from .llm import _extract, _llm, _llm_available
 from .faq import RESUME, UNKNOWN_QUESTION, answer_question, is_question
 from .sessions import _spoken_summary
@@ -315,7 +315,7 @@ def _advance(s, env, prefix="", problem=None, g=None):
                 return prefix + SAY["sorry"][lang] + _repeat_money(nxt, lang)
             return prefix + _problem_text(s, nxt, problem[1]) + _question(s, nxt)
         if g and g["used"] != "fallback" and g["asking"] == nxt and g["reply"] and not prefix \
-                and _question_ok(g["reply"], s)                 and (not LAST_WORDS.search(g["reply"]) or is_last_question(s, nxt)):
+                and _question_ok(g["reply"], s)                 and (not LAST_WORDS.search(g["reply"]) or is_last_question(s, nxt)) and not _two_left(s, nxt):
             return g["reply"]
         if nxt == s.get("asked_before") and not prefix and nxt in MONEY and not s["changed"]:
             return SAY["sorry"][lang] + _repeat_money(nxt, lang)
@@ -670,7 +670,20 @@ def _question(s, k, brief=False):
         q += TENURE_HINT.get(norm.loan_purpose(s["answers"].get("loan_purpose")) or "", {}).get(lang, "")
     if not brief and is_last_question(s, k):
         q = LAST_LEAD[lang] + (q[:1].lower() + q[1:] if not q[:2].isupper() else q)
+    elif not brief and _two_left(s, k):
+        s["said_two_more"] = True  # said once, when at most this question and one more remain
+        q = TWO_MORE[lang] + q
     return q
+
+
+TWO_MORE = {"en": "Just two more questions. ", "hi": "Bas do sawaal aur. "}
+
+
+def _two_left(s, k):
+    """True the first time exactly two questions remain (this one and one more), counted by the state machine."""
+    if s.get("said_two_more") or s.get("state") != COLLECTING:
+        return False
+    return len({x for x in KEYS if _open(s, x)} | {k}) == 2
 
 
 def _next_steps(r, lang):

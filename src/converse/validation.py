@@ -269,6 +269,23 @@ def is_last_question(s, k):
     return not any(_open(s, x) for x in KEYS if x != k)
 
 
+def progress(s):
+    """{"number": N, "total": M} for "Question N of M" while collecting, else None. M is what the state machine
+    still expects for this caller: the questions answered plus every one still open. It shrinks as answers make
+    questions unnecessary (no loans -> no EMI question; the short call drops what can't move the band)."""
+    k = s.get("asking")
+    if s.get("state") != "COLLECTING_PROFILE" or k not in KEYS:
+        return None
+    remaining = [x for x in KEYS if _open(s, x)]
+    if k not in remaining:
+        remaining.append(k)
+    # Dealt with: answered, or skipped by the caller ("you decide", "don't know"). Not the ones dropped as not
+    # needed, which were never asked.
+    dropped = set(s.get("not_needed") or [])
+    answered = len([x for x in KEYS if x != k and (x in s["answers"] or (x in s["skipped"] and x not in dropped))])
+    return {"number": answered + 1, "total": answered + len(remaining), "remaining": len(remaining)}
+
+
 def question_order():
     """The fields in the order they are asked: the purpose first, or second (after the amount) when
     PURPOSE_FIRST is off."""

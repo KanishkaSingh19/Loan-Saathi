@@ -30,3 +30,13 @@ export function stageStatus(current) {
   const at = STAGES.findIndex((s) => s.id === current);
   return STAGES.map((s, i) => ({ ...s, status: i < at ? "done" : i === at ? "now" : "next" }));
 }
+
+/**
+ * "Question 3 of 9" from the server's count (call.progress), or "" when no question is being asked.
+ * The total is what the call still expects for this caller, so it can shrink as answers make questions unnecessary.
+ * @param {{ number: number, total: number } | null | undefined} progress
+ */
+export function progressText(progress) {
+  if (!progress || !(progress.number >= 1) || !(progress.total >= progress.number)) return "";
+  return `Question ${progress.number} of ${progress.total}`;
+}

@@ -9,7 +9,7 @@ from scoring import inr
 from .states import COLLECTING, COMPLETED, CORRECTION, FINISHED, RECOVERY, RESULT, stage, START, transition, VERIFYING
 from .fields import BY_KEY, CARD, CRITICAL, DEFAULT_TENURE, KEYS, LABELS, SUMMABLE, TITLES
 from .texts import GREETING, _help_buttons, PRIVACY, SAY
-from .validation import fmt, next_field
+from .validation import fmt, next_field, progress
 
 
 # ---------- sessions ----------
@@ -188,6 +188,7 @@ def public(s):
             "simulation": s.get("simulation"), "advisor_case": s.get("advisor_case"),
             "new_call": bool(s.get("new_call")), "offer_result": s.get("offer_result"),
             "consent": s.get("consent", True),
+            "progress": progress(s),
             "stage": stage(s),
             "trail": [f"{t['from']} -> {t['to']}" for t in s["trail"][-20:]],
             "llm": s["llm"][-1] if s["llm"] else ""}
