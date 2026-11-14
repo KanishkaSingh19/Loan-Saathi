@@ -7,7 +7,7 @@ import normalize as norm
 from scoring import inr
 
 from .settings import ASK_HISTORY, ASK_LOAN_PURPOSE, PARENT, PROBES, PURPOSE_FIRST, RULE_FIELDS, SHORT_CALL
-from .fields import (AGE_RANGE, AMOUNT_SPAN, CLAUSES, DONT_KNOW, FILLER, FIRST_TIME, FREE_TEXT, HISTORY, HISTORY_FLAGS, HOUSING_WORDS, KEYS, LIMITS,
+from .fields import (AGE_RANGE, AMOUNT_SPAN, CLAUSES, DONT_KNOW, FILLER, FIRST_TIME, COUNT_READ_BACK, FREE_TEXT, HISTORY, HISTORY_FLAGS, HOUSING_WORDS, KEYS, LIMITS,
     MENTIONS, MONEY, NUMERIC, TENURE_PHRASE, TENURE_RANGE)
 
 
@@ -198,6 +198,8 @@ def check(s, key, raw, words):
     n = valid(key, raw)
     if n is None:
         return ("invalid", "unclear", None)
+    if key in ("other_loans_count", "past_loans") and n > COUNT_READ_BACK:
+        return ("confirm", n, "number")  # "27 loans": far likelier a mis-heard number, so it is read back
     return ("ok", raw if key in FREE_TEXT else n)
 
 

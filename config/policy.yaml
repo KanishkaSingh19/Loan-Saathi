@@ -37,6 +37,12 @@ amounts:
   other_loans_emi: {min: 0, read_back_above: null, refuse_above: 10000000}
   other_loans_outstanding: {min: 0, read_back_above: null, refuse_above: 1000000000}
 
+counts:
+  # How many loans (running now, or taken in the past): above this Saathi reads the number back before storing
+  # it ("27 loans, is that right?"). A speech-to-text slip like "pandrah" for "paanch" is far likelier than
+  # that many loans.
+  read_back_above: 15
+
 emi_rate_range:
   # EMIs are shown across this yearly interest range (a lender's real rate isn't known before an offer).
   low: 0.14

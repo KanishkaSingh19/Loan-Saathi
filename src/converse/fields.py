@@ -76,6 +76,7 @@ MAX_CORRECTIONS = 6
 
 # (minimum, read back above, refuse above), from config/policy.yaml
 LIMITS = dict(POLICY["limits"])
+COUNT_READ_BACK = POLICY["count_read_back_above"]  # loan counts above this are read back before they are stored
 TENURE_RANGE = (POLICY["tenure_min"], POLICY["tenure_max"])
 AGE_RANGE = (POLICY["age_min"], POLICY["age_max"])
 

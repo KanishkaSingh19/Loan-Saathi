@@ -65,6 +65,7 @@ def load(path=None):
         "emi_rate_low": _number(raw, "emi_rate_range.low", 0.0, 0.6),
         "emi_rate_high": _number(raw, "emi_rate_range.high", 0.0, 0.6),
         "offer_flag_rate_above": _number(raw, "offer_check.flag_rate_above", 0.05, 1.0),
+        "count_read_back_above": _number(raw, "counts.read_back_above", 1, 49, integer=True),
     }
     limits = {}
     for field in ("loan_amount", "monthly_income", "other_loans_emi", "other_loans_outstanding"):
