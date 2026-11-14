@@ -16,7 +16,7 @@ from .fields import (BACK, BY_KEY, DONT_KNOW, HISTORY, HUMAN, KEYS, LABELS, LOW_
     NUMERIC, REQUIRED, whatif_amounts, whatif_request, WRONG_WORDS, YES)
 from .texts import (CLARIFY, HELP, INTENT_PROMPT, INTENT_SCHEMA, LANGUAGE_RULES, NO_SAVE, PROBLEMS, RECOVER_AFTER,
     _repeat_money, RESULT_FOLLOWUP, RESULT_PROMPT, RESULT_SCHEMA, SAVE_OK, SAY, SKIP_WORDS)
-from .validation import fmt, mentioned_field, next_field, valid
+from .validation import fmt, is_last_question, mentioned_field, next_field, valid
 from .llm import _extract, _llm, _llm_available
 from .faq import RESUME, UNKNOWN_QUESTION, answer_question, is_question
 from .sessions import _spoken_summary
@@ -315,7 +315,7 @@ def _advance(s, env, prefix="", problem=None, g=None):
                 return prefix + SAY["sorry"][lang] + _repeat_money(nxt, lang)
             return prefix + _problem_text(s, nxt, problem[1]) + _question(s, nxt)
         if g and g["used"] != "fallback" and g["asking"] == nxt and g["reply"] and not prefix \
-                and _question_ok(g["reply"], s):
+                and _question_ok(g["reply"], s)                 and (not LAST_WORDS.search(g["reply"]) or is_last_question(s, nxt)):
             return g["reply"]
         if nxt == s.get("asked_before") and not prefix and nxt in MONEY and not s["changed"]:
             return SAY["sorry"][lang] + _repeat_money(nxt, lang)
@@ -654,6 +654,12 @@ def _understood(s, got):
     return ("Theek hai, " if hi else "Okay, ") + ", ".join(bits) + ". "
 
 
+# "Last question" is said by our code, and only when the state machine expects no further question.
+LAST_LEAD = {"en": "And lastly, ", "hi": "Aur aakhri sawaal, "}
+LAST_WORDS = re.compile(r"\b(aakhri|aakhiri|akhri|akhiri|lastly|last question|final question|last one)\b|"
+                        r"आखिरी|आख़िरी|अंतिम", re.I)
+
+
 def _question(s, k, brief=False):
     """The question for field k, with the tenure hint for this kind of loan. `brief` leaves out the question's
     own examples, for a re-ask that spells out the options straight after it."""
@@ -662,6 +668,8 @@ def _question(s, k, brief=False):
     q = q or BY_KEY[k][lang]
     if k == "tenure_months":
         q += TENURE_HINT.get(norm.loan_purpose(s["answers"].get("loan_purpose")) or "", {}).get(lang, "")
+    if not brief and is_last_question(s, k):
+        q = LAST_LEAD[lang] + (q[:1].lower() + q[1:] if not q[:2].isupper() else q)
     return q
 
 

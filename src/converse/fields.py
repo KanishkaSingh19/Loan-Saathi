@@ -54,7 +54,8 @@ FIELDS = [
     {"key": "housing",
      "en": "Do you live in your own house, on rent, or with family?",
      "hi": "Aap apne ghar mein rehte hain, kiraye pe, ya parivaar ke saath?"},
-    {"key": "age", "en": "And lastly, what is your age?", "hi": "Aur aakhri sawaal, aapki umar kitni hai?"},
+    # "And lastly, ..." is added by dialogue._question only when no question can follow (is_last_question).
+    {"key": "age", "en": "What is your age?", "hi": "Aapki umar kitni hai?"},
 ]
 KEYS = [f["key"] for f in FIELDS]
 BY_KEY = {f["key"]: f for f in FIELDS}

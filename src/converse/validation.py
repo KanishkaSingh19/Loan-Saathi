@@ -259,6 +259,14 @@ def _open(s, k):
                 or k in s["answers"] or k in s["skipped"] or _skip(k, s["answers"]))
 
 
+def is_last_question(s, k):
+    """True when nothing can be asked after field k: no other field is open, and no answer to k could open one
+    (a rule answer can bring skipped questions back; work, loan counts and "ever late?" have follow-ups)."""
+    if k in RULE_FIELDS or k in PARENT.values():
+        return False
+    return not any(_open(s, x) for x in KEYS if x != k)
+
+
 def question_order():
     """The fields in the order they are asked: the purpose first, or second (after the amount) when
     PURPOSE_FIRST is off."""
