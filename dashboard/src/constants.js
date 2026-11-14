@@ -106,7 +106,7 @@ export const START_CHIPS = {
 
 /**
  * What a tapped chip sends when the call starts.
- * @param {"work" | "loan_amount"} field
+ * @param {string} field
  * @param {{ label: string, hi: string, en: string }} chip
  * @param {string} lang
  */
