@@ -200,3 +200,38 @@ def test_the_flag_threshold_comes_from_the_policy_file(tmp_path):
     out = subprocess.run([sys.executable, "-I", "-X", "utf8", "-c", code], cwd=ROOT, capture_output=True, text=True,
                          env={**os.environ, "POLICY_PATH": str(p)}, timeout=120)
     assert out.stdout.strip().splitlines()[-1] == "[]", out.stderr[-500:]      # 38% is under a 40% threshold
+
+
+# ---- the EMI in every order callers say it (it used to be found only as "EMI 5500") ----
+@pytest.mark.parametrize("said", [
+    "mujhe ek offer mila hai 50 hazaar ka 12 mahine ke liye 5500 EMI",
+    "mujhe ek offer mila hai 50 hazaar ka 12 mahine ke liye 5500 ki EMI",
+    "mujhe ek offer mila hai 50 hazaar ka 12 mahine ke liye kisht 5500",
+    "mujhe ek offer mila hai 50 hazaar ka 12 mahine ke liye 5500 mahina",
+    "mujhe ek offer mila hai 50 hazaar ka 12 mahine ke liye 5500 har mahine",
+    "mujhe ek offer mila hai 50 hazaar ka 12 mahine ke liye EMI 5500",
+    "mujhe ek offer mila hai 50 hazaar ka 12 mahine ke liye saadhe paanch hazaar ki EMI",
+    "मुझे एक ऑफर मिला है 50 हज़ार का 12 महीने के लिए 5500 की ईएमआई",
+    "ऑफर मिला है 50 हज़ार, 12 महीने, किस्त 5500",
+    "50 हज़ार का ऑफर मिला है 12 महीने 5500 हर महीने",
+    "I got an offer of 50 thousand for 12 months with 5500 EMI",
+    "I got an offer: 50,000 for 12 months, 5,500 per month",
+    "I got an offer of 50,000 for 1 year at 5500 a month",
+    "I got an offer, 50000, 12 months, EMI of 5,500",
+])
+def test_the_emi_is_read_before_or_after_its_word(said):
+    got = offer.parse(said)
+    assert (got["loan_amount"], got["tenure_months"], got["emi"]) == (50000, 12, 5500), got
+
+
+@pytest.mark.parametrize("said", ["12 mahine ka loan 50 hazaar ka", "2 lakh ka offer mila 24 mahine ke liye",
+                                  "offer of 2 lakh for 24 months", "50 हज़ार का ऑफर 12 महीने के लिए"])
+def test_a_repayment_period_is_never_read_as_an_emi(said):
+    got = offer.parse(said)
+    assert got["emi"] is None and got["tenure_months"] in (12, 24), got
+
+
+def test_the_offer_from_the_bug_report_is_checked_in_one_turn(call):
+    t = call("mujhe ek offer mila hai 50 hazaar ka 12 mahine ke liye 5500 EMI")
+    assert t["offer_result"]["offer"]["emi"] == 5500 and "EMI bhi bataiye" not in t["reply"], t
+    assert t["asking"] != "offer" and "loan_amount" not in t["answers"], t

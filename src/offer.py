@@ -31,6 +31,35 @@ TENURE = re.compile(r"((?:(?<![\d,.])\d+(?:\.\d+)?|(?<![a-zऀ-ॿ])(?!(?:hazaar
                     r"(?![a-zऀ-ॿ]))[a-zऀ-ॿ]+)\s*(?:saal|sal|years?|yrs?|varsh|baras|mahine|mahina|months?|साल|महीने)"
                     r"(?![a-zऀ-ॿ]))", re.I)
 SPLIT = re.compile(r"(?<!\d),|,(?!\d)|[;।]|\b(?:and|aur|with|plus|par|but)\b|और|(?=\b(?:emi|kist|qist|fee|processing)\b)", re.I)
+# The EMI said right next to its word, in either order: "EMI 5500", "kisht 5500", "5500 EMI", "5500 ki EMI",
+# "5500 mahina", "5500 har mahine", "5,500 per month", "किस्त 5500", "5500 की ईएमआई", "5500 हर महीने".
+_AMT = (r"(?:₹\s*|rs\.?\s*)?(?:\d[\d,]*(?:\.\d+)?(?:\s*(?:lakhs?|lacs?|k|hazaar|hazar|thousand|हज़ार|हजार|लाख)"
+        r"(?![a-zऀ-ॿ]))?|(?:[a-zऀ-ॿ]+\s+){1,2}(?:hazaar|hazar|thousand|lakhs?|lacs?|हज़ार|हजार|लाख)(?![a-zऀ-ॿ]))")
+_EMI_NAME = (r"(?:emi|e\s*m\s*i|kist|kisht|kishth|qist|installment|instalment|monthly\s+payment|ईएमआई|ई\s*एम\s*आई|"
+             r"किस्त|किश्त)")
+_PER_MONTH = (r"(?:har\s+mahine|har\s+mahina|per\s+month|a\s+month|every\s+month|each\s+month|monthly|mahina|"
+              r"mahine\s+(?:ka|ki|ke)\b|हर\s+महीने|हर\s+महीना|महीना|प्रति\s+माह|प्रति\s+महीना)")
+_UNIT = r"(?:saal|sal|years?|yrs?|varsh|baras|mahine|months?|साल|महीने)"
+EMI_THEN_AMOUNT = re.compile(
+    rf"(?<![a-zऀ-ॿ]){_EMI_NAME}(?![a-zऀ-ॿ])\s*(?:hai|is|of|ki|ka|will\s+be|would\s+be|है|की|का|होगी|[:=-])?\s*"
+    rf"({_AMT})(?!\s*{_UNIT}(?![a-zऀ-ॿ]))", re.I)
+AMOUNT_THEN_EMI = re.compile(
+    rf"(?<![\w,.])({_AMT})\s*(?:rupaye|rupees|rupay|rs\.?|रुपये|रुपए)?\s*(?:ki|ka|ke|की|का|के|as|in)?\s*"
+    rf"(?:(?P<name>(?<![a-zऀ-ॿ]){_EMI_NAME})|(?P<per>(?<![a-zऀ-ॿ]){_PER_MONTH}))(?![a-zऀ-ॿ])", re.I)
+PER_MONTH_MIN = 500  # "12 mahine ka loan" is a tenure; "5500 mahina" is an EMI
+
+
+def _emi_span(t):
+    """(emi, the text without it) when the EMI is said next to its word; (None, t) otherwise."""
+    for pattern in (EMI_THEN_AMOUNT, AMOUNT_THEN_EMI):
+        for m in pattern.finditer(t):
+            v = _money(m.group(1))
+            if v is None or v < 100 or (m.groupdict().get("per") and v < PER_MONTH_MIN):
+                continue
+            return v, t[:m.start()] + " , " + t[m.end():]
+    return None, t
+
+
 LENDER_NAMES = re.compile(r"\b(HDFC|ICICI|SBI|State Bank|Axis|Kotak|Bajaj|Muthoot|Paytm|IDFC|Yes Bank|Bandhan|"
                           r"Manappuram|Tata Capital|Fullerton|Home Credit|KreditBee|MoneyView|Navi)\b", re.I)
 
@@ -59,6 +88,7 @@ def parse(text):
     if m:
         out["quoted_rate"] = float(m.group(1)) / 100
         t = t[:m.start()] + " " + t[m.end():]
+    out["emi"], t = _emi_span(t)
     tm = next((x for x in TENURE.finditer(t) if norm.months(x.group(1)) is not None), None)
     if tm:
         out["tenure_months"] = norm.months(tm.group(1))
