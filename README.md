@@ -14,11 +14,12 @@ a loan form. It is a **pre-screening** tool: it helps a borrower understand and 
 >
 > **AI interprets. Code validates. You confirm. Models estimate. Rules protect. Humans decide. Evidence proves.**
 
-**[Live demo](https://loan-saathi.onrender.com)** · **[GitHub](https://github.com/KanishkaSingh19/Loan-Saathi)** ·
+**[Live demo](https://loan-saathi-web.onrender.com)** · **[GitHub](https://github.com/KanishkaSingh19/Loan-Saathi)** ·
 **[2-minute demo script](DEMO.md)**
 
-The live demo runs on free hosting, so the first load can take up to a minute while the server wakes. No sign-in
-is needed: press **Talk to Saathi** and speak, or type.
+The page is a static site and opens at once. The API behind it runs on free hosting and sleeps when idle: the
+page wakes it as it opens, so if nobody has used the demo for 15 minutes, Saathi's first reply can take up to a
+minute. No sign-in is needed: press **Talk to Saathi** and speak, or type.
 
 <!-- Add 20–30 second demo GIF/video here -->
 
@@ -135,7 +136,7 @@ No labelled Indian outcome data is available to us, so we do not claim any of th
 
 ## Product screenshots
 
-Taken from the [live demo](https://loan-saathi.onrender.com) during one typed call in Hinglish: a ₹80,000 bike
+Taken from the [live demo](https://loan-saathi-web.onrender.com) during one typed call in Hinglish: a ₹80,000 bike
 loan over 24 months on a ₹35,000 monthly income. [DEMO.md](DEMO.md) walks through each screen.
 
 **Home.** One button to start talking, or type instead.

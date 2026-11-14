@@ -78,5 +78,9 @@ def test_the_readme_figures_match_the_reports_and_its_links_exist():
     assert "not an autonomous loan approval system" in readme
     assert "AI interprets. Code validates. You confirm. Models estimate. Rules protect. Humans decide." in readme
     assert "What we have NOT measured" in readme and "millions" not in readme.lower()
+    # The demo link is the static site (it opens at once); the wake-up note is about the API's first reply.
+    assert "[Live demo](https://loan-saathi-web.onrender.com)" in readme
+    assert "(https://loan-saathi.onrender.com)" not in readme and "first load can take" not in readme
+    assert "first reply can take up to a\nminute" in readme
     links = set(re.findall(r"\]\(((?!http)[^)#]+)\)", readme))
     assert links and not [x for x in links if not (ROOT / x).exists()], links
