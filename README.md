@@ -135,19 +135,43 @@ No labelled Indian outcome data is available to us, so we do not claim any of th
 
 ## Product screenshots
 
-<!-- Add screenshots here: conversation · confirmation card · result · financial picture · what-if simulation · advisor view -->
+Taken from the [live demo](https://loan-saathi.onrender.com) during one typed call in Hinglish: a ₹80,000 bike
+loan over 24 months on a ₹35,000 monthly income. [DEMO.md](DEMO.md) walks through each screen.
 
-No screenshots are in the repository yet. Until they are, the fastest way to see the product is the
-**[live demo](https://loan-saathi.onrender.com)**, and [DEMO.md](DEMO.md) walks through each screen:
+**Home.** One button to start talking, or type instead.
 
-| Screen | What it shows |
-|---|---|
-| Conversation | A live call: you speak, Saathi answers when you pause, captions on screen |
-| Confirmation | "Here's what I understood", with Confirm and Change |
-| Result | A big status, one sentence, the EMI you can afford, two buttons |
-| Financial picture | Monthly income split into existing EMIs, the new EMI and what is left |
-| What-if simulation | Change the amount or tenure and compare with your request |
-| Advisor view | The structured case a loan advisor receives |
+![Home screen with the Talk to Saathi button](docs/screenshots/landing.png)
+
+**Conversation.** Saathi asks one question at a time; the panel on the right shows what it has understood so far.
+
+![A live call, with the answers captured so far](docs/screenshots/conversation.png)
+
+**Confirmation.** "Here's what I understood." Nothing is estimated until the borrower confirms.
+
+![Confirmation step listing the details to confirm](docs/screenshots/confirmation.png)
+
+**Result.** A status, one sentence, the EMI the borrower can afford, and two buttons. The spoken result gives the EMI
+as a range.
+
+![Result: further review recommended, with the affordable EMI](docs/screenshots/result.png)
+
+**Financial picture.** Each figure is labelled: told by the borrower, calculated, a rule, or estimated by the model.
+
+![Borrowing picture with each figure labelled by its source](docs/screenshots/financial-picture.png)
+
+**Why this result.** What worked in the borrower's favour and what held it back.
+
+![Result cards and the reasons behind them](docs/screenshots/reasons.png)
+
+**What-if simulation.** Change the amount or tenure and compare with the original request, which stays saved.
+
+![What-if simulation comparing the request with an alternative](docs/screenshots/what-if.png)
+
+**Evaluation Lab.** Every number names the file it came from, and what is not measured says so.
+
+![Evaluation Lab with model metrics](docs/screenshots/evaluation.png)
+
+The advisor view (the structured case a loan advisor receives) sits behind a staff sign-in, so it is not pictured.
 
 ## How the AI works
 
