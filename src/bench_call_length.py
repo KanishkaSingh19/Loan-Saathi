@@ -7,6 +7,11 @@ no LLM), and confirms the read-back. The same applicant runs twice: the full fix
 (SHORT_CALL off) and the short call (rule questions first; model-only questions only while an answer could
 still move the risk band). Counted: caller turns until the result, including the confirmation. Compared:
 decision, risk band and offer. Results go to reports/call_length.json.
+
+Question order: the short call also runs with the purpose asked first and with the amount asked first (purpose
+second), for callers who answer what is asked and for callers who open with the amount whatever is asked
+("3 lakh chahiye"). Reported under "question_order"; the order changes only if one is shorter with every
+decision, band and offer unchanged.
 """
 import json
 import os
@@ -116,8 +121,9 @@ def random_applicants(n, seed=7):
     return out
 
 
-def run_call(c, answers, short):
+def run_call(c, answers, short, purpose_first=True, opens_with_amount=False):
     cv.SHORT_CALL = short
+    cv.PURPOSE_FIRST = purpose_first
     t = c.post("/v1/converse", headers=H, json={"language": "hi"}).json()
     sid, turns, asked = t["session_id"], 0, []
     while turns < 60:
@@ -131,6 +137,8 @@ def run_call(c, answers, short):
             k = t["asking"]
             asked.append(k)
             say, action = answers.get(k) or DEFAULTS.get(k, "nahi"), ""
+            if opens_with_amount and turns == 0:
+                say = f"{answers['loan_amount']} chahiye"  # the caller's first words, whatever was asked
         t = c.post("/v1/converse", headers=H, json={"session_id": sid, "text": say, "action": action}).json()
         turns += 1
     r = t.get("result") or {}
@@ -162,13 +170,30 @@ def main():
         print(f"{group:9} n={n:3}  turns full {statistics.median(full_t)} -> short {statistics.median(short_t)} "
               f"(mean {statistics.mean(full_t):.1f} -> {statistics.mean(short_t):.1f}); same decision {same_dec}/{n}, "
               f"band {same_band}/{n}, offer {same_offer}/{n}", flush=True)
+    # Purpose first vs amount first, short call, two kinds of caller.
+    order = {}
+    everyone = {name: a for people in groups.values() for name, a in people.items()}
+    for style, opens in (("answers_what_is_asked", False), ("opens_with_the_amount", True)):
+        first_t, second_t, same = [], [], 0
+        for answers in everyone.values():
+            a = run_call(c, answers, True, purpose_first=True, opens_with_amount=opens)
+            b = run_call(c, answers, True, purpose_first=False, opens_with_amount=opens)
+            first_t.append(a["turns"])
+            second_t.append(b["turns"])
+            same += (a["decision"], a["band"], a["offer"]) == (b["decision"], b["band"], b["offer"])
+        order[style] = {"applicants": len(everyone), "purpose_first_turns_mean": round(statistics.mean(first_t), 2),
+                        "amount_first_turns_mean": round(statistics.mean(second_t), 2),
+                        "same_decision_band_offer": same}
+        print(f"order / {style}: purpose first {statistics.mean(first_t):.2f} turns, amount first "
+              f"{statistics.mean(second_t):.2f}; same decision, band and offer {same}/{len(everyone)}", flush=True)
     cv.SHORT_CALL = True
+    cv.PURPOSE_FIRST = True
     diffs = [r for r in rows if r["full"]["decision"] != r["short"]["decision"]]
     for r in diffs[:10]:
         print("DIFF", r["name"], r["full"]["decision"], "->", r["short"]["decision"], "not asked:",
               r["short"]["not_needed"])
     OUT.write_text(json.dumps({"ts": time.time(), "method": __doc__.strip().split("\n\n")[1], "summary": summary,
-                               "rows": rows}, indent=1, ensure_ascii=False), encoding="utf-8")
+                               "question_order": order, "rows": rows}, indent=1, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":

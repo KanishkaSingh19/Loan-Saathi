@@ -12,7 +12,7 @@ from scoring import inr
 
 from .states import (AFFORDABILITY, ASSESSING, COLLECTING, COMPLETED, CONFIRMED, CORRECTION, FINISHED, HANDOFF, NEXT_STEPS,
     NotConfirmed, RECOVERY, RESULT, transition, TRANSITIONS, VERIFYING, WHAT_IF)
-from .fields import (BACK, BY_KEY, DONT_KNOW, HISTORY, HUMAN, LABELS, LOW_EMI, MAX_CORRECTIONS, MAX_EMI, MAX_TRIES, MONEY, NO,
+from .fields import (BACK, BY_KEY, DONT_KNOW, HISTORY, HUMAN, KEYS, LABELS, LOW_EMI, MAX_CORRECTIONS, MAX_EMI, MAX_TRIES, MONEY, NO,
     NUMERIC, REQUIRED, whatif_amounts, whatif_request, WRONG_WORDS, YES)
 from .texts import (CLARIFY, HELP, INTENT_PROMPT, INTENT_SCHEMA, LANGUAGE_RULES, NO_SAVE, PROBLEMS, RECOVER_AFTER,
     _repeat_money, RESULT_FOLLOWUP, RESULT_PROMPT, RESULT_SCHEMA, SAVE_OK, SAY, SKIP_WORDS)
@@ -194,7 +194,7 @@ async def _collecting(s, env, text, action):
             s["skip_offer"] = None
             s["asking"] = asked
             s["help_for"] = asked
-            return SAY["retry_question"][s["lang"]] + BY_KEY[asked][s["lang"]] + " " + HELP[asked][s["lang"]]
+            return SAY["retry_question"][s["lang"]] + _question(s, asked, brief=True) + " " + HELP[asked][s["lang"]]
         s["skip_offer"] = None  # anything else: they may simply be answering it
     if s["pending"]:
         k = s["pending"][0]["field"]
@@ -229,8 +229,12 @@ async def _collecting(s, env, text, action):
     s["claims"] = {k: valid(k, raw) for k, raw, _ in candidates if k in MONEY}
     problem = None
     for k, raw, words in candidates:
-        if k != asked and k in ("work", "housing", "loan_purpose") and k in s["answers"]:
-            continue  # a side mention never replaces a free-text answer already given (corrections do)
+        if k != asked and k in ("work", "housing", "loan_purpose") and k in s["answers"] and not (
+                k == "loan_purpose" and not norm.loan_purpose_known(s["answers"][k])
+                and norm.loan_purpose_known(words or raw)):
+            # A side mention never replaces a free-text answer already given (corrections do). One exception:
+            # a purpose named later ("dukaan ka maal lene ke liye") replaces a stored value that names none.
+            continue
         p = offer(s, k, raw, words, "collect")
         if p and k == asked:
             problem = (k, p)
@@ -247,6 +251,11 @@ async def _collecting(s, env, text, action):
         s.setdefault("questions", []).append({"ts": round(time.time(), 3), "topic": None})
         return UNKNOWN_QUESTION[s["lang"]] + RESUME[s["lang"]] + _lower_first(_question(s, asked), s["lang"])
     if asked in BY_KEY and asked not in s["answers"] and not s["pending"] and not s["clarify"]:
+        got = [k for k in KEYS if k in s["changed"]]
+        if got and (not problem or problem[1] == "unclear"):
+            # The caller answered something else ("dedh lakh chahiye, salary 35 hazaar" to "what is it for?"):
+            # say what was understood and ask the open question again. Not a failed answer.
+            return _advance(s, env, _understood(s, got))
         s["tries"][asked] = s["tries"].get(asked, 0) + 1
         if s["tries"][asked] >= MAX_TRIES and not BY_KEY[asked].get("need"):
             s["skipped"].add(asked)
@@ -287,7 +296,7 @@ def _advance(s, env, prefix="", problem=None, g=None):
         if BY_KEY[nxt].get("need") and s["tries"].get(nxt, 0) >= (MAX_TRIES if specific else RECOVER_AFTER):
             return _enter_recovery(s, COLLECTING, f"could not understand {nxt}")
         s["asking"] = nxt
-        fails = s["tries"].get(nxt, 0) if nxt == s.get("asked_before") and not s.get("clarify") else 0
+        fails = s["tries"].get(nxt, 0) if nxt == s.get("asked_before") and not s.get("clarify")             and not s["changed"] else 0  # something was understood this turn: no apology
         if cross and cross[0] == nxt:
             return prefix + cross[1] + _question(s, nxt)
         if s.get("clarify") == nxt:
@@ -298,7 +307,7 @@ def _advance(s, env, prefix="", problem=None, g=None):
             return prefix + SAY["sorry"][lang] + SAY["offer_skip"][lang]
         if fails == 1 and nxt in HELP and nxt not in MONEY and not specific:
             s["help_for"] = nxt
-            return prefix + SAY["sorry"][lang] + _question(s, nxt) + " " + HELP[nxt][lang]
+            return prefix + SAY["sorry"][lang] + _question(s, nxt, brief=True) + " " + HELP[nxt][lang]
         if specific and nxt in HELP and HELP[nxt].get("buttons"):
             s["help_for"] = nxt
         if problem and problem[0] == nxt:
@@ -627,10 +636,30 @@ TENURE_HINT = {
 }
 
 
-def _question(s, k):
-    """The question for field k, with the tenure hint for this kind of loan."""
+def _understood(s, got):
+    """A short acknowledgement of the answers just understood: "Theek hai, ₹1,50,000, 24 mahine, ₹35,000
+    kamaai. " Every value is one our code validated; nothing is confirmed by saying it."""
+    a, lang = s["answers"], s["lang"]
+    hi = lang == "hi"
+    bits = []
+    for k in got[:5]:
+        if k == "monthly_income":
+            bits.append(f"{inr(a[k])} kamaai" if hi else f"income {inr(a[k])}")
+        elif k == "other_loans_count" and a[k] == 0:
+            bits.append("koi aur loan nahi" if hi else "no other loans")
+        elif k in ("loan_amount", "tenure_months", "work", "loan_purpose"):
+            bits.append(fmt(k, a[k], lang))
+        else:
+            bits.append(f"{LABELS[lang][k]} {fmt(k, a[k], lang)}")
+    return ("Theek hai, " if hi else "Okay, ") + ", ".join(bits) + ". "
+
+
+def _question(s, k, brief=False):
+    """The question for field k, with the tenure hint for this kind of loan. `brief` leaves out the question's
+    own examples, for a re-ask that spells out the options straight after it."""
     lang = s["lang"]
-    q = BY_KEY[k][lang]
+    q = (BY_KEY[k].get("brief") or {}).get(lang) if brief else None
+    q = q or BY_KEY[k][lang]
     if k == "tenure_months":
         q += TENURE_HINT.get(norm.loan_purpose(s["answers"].get("loan_purpose")) or "", {}).get(lang, "")
     return q

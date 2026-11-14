@@ -12,7 +12,9 @@ from policy import POLICY
 FIELDS = [
     {"key": "loan_purpose",
      "en": "What is the loan for? For example a vehicle, education, your business, your home, or a personal need.",
-     "hi": "Loan kis cheez ke liye chahiye? Jaise gaadi, padhai, business, ghar, ya koi personal zaroorat."},
+     "hi": "Loan kis cheez ke liye chahiye? Jaise gaadi, padhai, business, ghar, ya koi personal zaroorat.",
+     # Asked again with the longer list of examples (HELP), the question's own examples are left out.
+     "brief": {"en": "What is the loan for?", "hi": "Loan kis cheez ke liye chahiye?"}},
     {"key": "loan_amount", "need": True,
      "en": "How much loan do you need?", "hi": "Aapko kitne ka loan chahiye?"},
     {"key": "tenure_months",
@@ -135,6 +137,18 @@ TENURE_PHRASE = re.compile(r"((?:(?<![\d,.])\d+(?:\.\d+)?|(?<![a-zऀ-ॿ])(?!(?
                            r"हज़ार|हजार|लाख|करोड़)(?![a-zऀ-ॿ]))[a-zऀ-ॿ]+)\s*(?:saal|sal|years?|yrs?|varsh|baras|"
                            r"mahine|mahina|months?|साल|महीने)(?![a-zऀ-ॿ]))", re.I)  # not the "sal" in "salary"
 BACK = re.compile(r"\b(original|meri request|wapas|back to|reset)\b", re.I)
+
+# Clause breaks for the scripted parser: punctuation, "and"/"aur"/"but" (not "one and a half"), and
+# where a new "I ..." / "main ..." / "mujhe ..." statement starts (speech-to-text drops punctuation).
+CLAUSES = re.compile(r"(?<!\d)[,.]|[,.](?!\d)|[;!?।]|\b(?:and|aur|but|par)\b(?!\s+(?:a\s+)?(?:half|1/2))|"
+                     r"(?<!\S)और(?!\S)|(?=\b(?:i|main|mujhe|meri|mera|mere|my)\b)|"
+                     r"(?=(?<!\S)(?:मुझे|मैं|मेरी|मेरा|मेरे)(?!\S))", re.I)  # not inside "40,000" or "1.5"
+_SCALE = r"(?:lakhs?|lacs?|k|hazaar|hazar|thousand|crores?|लाख|हज़ार|हजार|करोड़)(?![a-zऀ-ॿ])"
+AMOUNT_SPAN = re.compile(r"₹?\s*(?:\d[\d,]*(?:\.\d+)?(?:\s*" + _SCALE + r")?|[a-zऀ-ॿ]+\s+" + _SCALE + r")", re.I)
+
+
+PURPOSE_FOR = re.compile(r"\b(?:ke\s+liye|ke\s+liy?e|ke\s+lie|ke\s+vaaste|ke\s+waaste|for|wala\s+loan)\b|"
+                         r"के\s+लिए|के\s+वास्ते", re.I)
 
 
 def whatif_amounts(text):

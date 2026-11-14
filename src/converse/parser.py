@@ -4,15 +4,11 @@ import re
 
 import normalize as norm
 
-from .fields import BY_KEY, HOUSING_WORDS, MONEY, NO, TENURE_PHRASE, YES
-from .validation import mentioned_field, valid
+from .fields import (AMOUNT_SPAN, BY_KEY, CLAUSES, HOUSING_WORDS, MONEY, NO, PURPOSE_FOR, TENURE_PHRASE,
+                     YES)
+from .validation import mentioned_field, purpose_phrase, valid
 
 
-# Clause breaks for the scripted parser: punctuation, "and"/"aur"/"but" (not "one and a half"), and
-# where a new "I ..." / "main ..." / "mujhe ..." statement starts (speech-to-text drops punctuation).
-CLAUSES = re.compile(r"(?<!\d)[,.]|[,.](?!\d)|[;!?।]|\b(?:and|aur|but|par)\b(?!\s+(?:a\s+)?(?:half|1/2))|"
-                     r"(?<!\S)और(?!\S)|(?=\b(?:i|main|mujhe|meri|mera|mere|my)\b)|"
-                     r"(?=(?<!\S)(?:मुझे|मैं|मेरी|मेरा|मेरे)(?!\S))", re.I)  # not inside "40,000" or "1.5"
 _COUNT_WORD = "|".join(sorted((w for w, v in norm._WORDS.items() if v == int(v) and v < 50), key=len, reverse=True))
 LOANS_COUNT = re.compile(
     rf"(?<![\d,.\w])(\d{{1,2}}|{_COUNT_WORD})\s+"
@@ -28,13 +24,6 @@ YEARS_SINCE = re.compile(
     r"((?:\d+(?:\.\d+)?|[a-zऀ-ॿ]+)\s*(?:saal|sal|years?|yrs?|varsh|baras|साल|वर्ष))\s*"
     r"(?:se\b|से|ho\s*gaye|ho\s*gaya|hogaye|from|ka\s+experience|experience|का\s+अनुभव)|"
     r"\b(?:for|since)\s+((?:\d+(?:\.\d+)?|[a-z]+)\s*(?:years?|yrs?)|(?:19[5-9]\d|20\d\d))", re.I)
-_SCALE = r"(?:lakhs?|lacs?|k|hazaar|hazar|thousand|crores?|लाख|हज़ार|हजार|करोड़)(?![a-zऀ-ॿ])"
-AMOUNT_SPAN = re.compile(r"₹?\s*(?:\d[\d,]*(?:\.\d+)?(?:\s*" + _SCALE + r")?|[a-zऀ-ॿ]+\s+" + _SCALE + r")", re.I)
-
-
-PURPOSE_FOR = re.compile(r"\b(?:ke\s+liye|ke\s+liy?e|ke\s+lie|ke\s+vaaste|ke\s+waaste|for|wala\s+loan)\b|"
-                         r"के\s+लिए|के\s+वास्ते", re.I)
-
 
 def _segments(clause):
     """Split a clause with several amounts so each piece holds one amount and the words right after it
@@ -127,6 +116,9 @@ def fallback_candidates(text, asked):
         no_money = not [a for a in norm.amounts(TENURE_PHRASE.sub(" ", text)) if a["scaled"] or a["value"] >= 1000]
         if t and no_money and norm.number(t.group(1)) is not None:
             found["tenure_months"] = t.group(1)  # "2 years", said to "how much?", is how long, not ₹2
+    whole = " ".join(text.split())
+    if "loan_purpose" in found and purpose_phrase(whole) == whole:
+        found["loan_purpose"] = whole  # the whole message is the purpose: keep it, not one clause of it
     if asked in BY_KEY and asked not in found:
         if not found:
             found[asked] = text  # a plain answer to the question we asked ("kirana shop", "35", "nahi")

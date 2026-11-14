@@ -1,5 +1,5 @@
 {
- "ts": 1794650575.7541203,
+ "ts": 1794689424.2154853,
  "method": "    python -I -X utf8 src/bench_call_length.py            # demo applicants + personas + a seeded random sweep",
  "summary": {
   "demo": {
@@ -31,6 +31,20 @@
    "same_decision": 200,
    "same_band": 200,
    "same_offer": 200
+  }
+ },
+ "question_order": {
+  "answers_what_is_asked": {
+   "applicants": 215,
+   "purpose_first_turns_mean": 12.98,
+   "amount_first_turns_mean": 12.98,
+   "same_decision_band_offer": 215
+  },
+  "opens_with_the_amount": {
+   "applicants": 215,
+   "purpose_first_turns_mean": 12.98,
+   "amount_first_turns_mean": 12.98,
+   "same_decision_band_offer": 215
   }
  },
  "rows": [

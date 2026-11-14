@@ -143,6 +143,14 @@ checklist (`src/documents.py`). It is stored as `loan_purpose`, never `loan_type
 Home Credit contract-type input, and a caller's answer must not reach the model. Decisions, bands and offers are
 identical with or without it (`tests/test_loan_purpose.py`, 80 random applicants x 5 purposes). The checklist
 names documents; Saathi never asks for them, their numbers, or copies, and identifiers said aloud are masked.
+**Callers often open with the amount instead.** A message that fills other fields ("dedh lakh chahiye 2 saal ke
+liye, salary 35 hazaar") is acknowledged ("Theek hai, ₹1,50,000, 24 mahine, ₹35,000 kamaai.") and the purpose asked
+again, never "I couldn't understand". Only words that name or describe a purpose are stored (`purpose_phrase`, the
+same check for our parser and an LLM's quote), and a purpose named later replaces a stored value that names none.
+Asking the amount first was measured (`PURPOSE_FIRST=0`, `src/bench_call_length.py`): 12.98 caller turns either
+way on 215 applicants, for callers who answer what is asked and for callers who open with the amount, with every
+decision, band and offer the same (`reports/call_length.json`, `question_order`). Neither is shorter, so the
+purpose stays first. **Enforced.** `tests/test_first_answer.py`.
 
 ### 23. Questions are answered from fixed text, in the caller's language
 A caller who asks "EMI kya hota hai?" or "Will my loan be approved?" gets an answer in the language they asked in,

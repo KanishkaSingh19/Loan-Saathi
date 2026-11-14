@@ -6,8 +6,8 @@ import re
 import normalize as norm
 from scoring import inr
 
-from .settings import ASK_HISTORY, ASK_LOAN_PURPOSE, PARENT, PROBES, RULE_FIELDS, SHORT_CALL
-from .fields import (AGE_RANGE, DONT_KNOW, FIELDS, FILLER, FIRST_TIME, FREE_TEXT, HISTORY, HISTORY_FLAGS, HOUSING_WORDS, KEYS, LIMITS,
+from .settings import ASK_HISTORY, ASK_LOAN_PURPOSE, PARENT, PROBES, PURPOSE_FIRST, RULE_FIELDS, SHORT_CALL
+from .fields import (AGE_RANGE, AMOUNT_SPAN, CLAUSES, DONT_KNOW, FILLER, FIRST_TIME, FREE_TEXT, HISTORY, HISTORY_FLAGS, HOUSING_WORDS, KEYS, LIMITS,
     MENTIONS, MONEY, NUMERIC, TENURE_PHRASE, TENURE_RANGE)
 
 
@@ -87,6 +87,46 @@ def valid(key, value):
     return None
 
 
+_OTHER_FIELD = ("monthly_income", "other_loans_emi", "other_loans_outstanding", "other_loans_count",
+                "years_in_work", "tenure_months", "age", "housing")
+_NOT_A_PURPOSE = re.compile(r"\b(mujhe|mujhko|hamein|humein|main|mai|mera|meri|ek|loan|chahiye|chaahiye|lena|leni|"
+                            r"hai|hain|tha|i|we|a|an|the|want|need|would|like|to|take|get|please|of|ka|ki|ke|ko)\b|"
+                            r"मुझे|लोन|चाहिए|एक|है", re.I)
+
+
+_HINDI_FILLER = re.compile(r"[\s।.!?,]*(?:(?:हम्म+|हम्|हूँ|हाँ|हां|जी|अच्छा|ठीक है|ठीक|नहीं|क्या|हेलो|हैलो)[\s।.!?,]*)+")
+
+
+def purpose_phrase(text, plain_ok=False):
+    """The words in `text` that say what the loan is for, or None when it doesn't say.
+
+    A phrase that names a purpose we know ("bike ke liye", "beti ki padhai") is kept without the amounts and
+    repayment period said around it. Any other description counts only as a plain answer to "what is the loan
+    for?" (`plain_ok`), and never when the message is really about other fields (an amount, a period, income):
+    "mujhe dedh lakh chahiye 2 saal ke liye, meri salary 35 hazaar hai" is not a purpose. The parser and an
+    LLM's quote go through this same check."""
+    said = " ".join(str(text or "").split())
+    if not said:
+        return None
+    rest = AMOUNT_SPAN.sub(" ", TENURE_PHRASE.sub(" ", said))
+    money = [a for a in norm.amounts(TENURE_PHRASE.sub(" ", said)) if a["scaled"] or a["value"] >= 1000]
+    period = any(norm.number(m.group(1)) is not None for m in TENURE_PHRASE.finditer(said))
+    about_other = bool(money or period or mentioned_field(said) in _OTHER_FIELD)
+    if not about_other and norm.loan_purpose_known(said):
+        return said  # the whole message is the purpose ("to buy stock for my shop")
+    for piece in CLAUSES.split(rest):
+        piece = " ".join((piece or "").split())
+        if piece and norm.loan_purpose_known(piece):
+            return re.sub(r"\b(ke liye)(?:\s+ke liye)+", r"\1", piece, flags=re.I)
+    if not plain_ok or valid("loan_purpose", said) is None:
+        return None
+    if about_other or _HINDI_FILLER.fullmatch(said):
+        return None
+    if not re.sub(r"[^\wऀ-ॿ]", " ", _NOT_A_PURPOSE.sub(" ", rest)).strip():
+        return None  # "mujhe loan chahiye": wants a loan, but doesn't say what for
+    return said
+
+
 def check(s, key, raw, words):
     """Our verdict on one heard value: ("ok", v), ("confirm", v, how), ("choose", [a, b]) or
     ("invalid", code, v). `raw` is the value (Gemini's or the caller's text); `words` is what the
@@ -148,6 +188,13 @@ def check(s, key, raw, words):
         n = norm.number(raw)
         if n is not None and not AGE_RANGE[0] <= n <= AGE_RANGE[1]:
             return ("invalid", "age_range", n)
+    if key == "loan_purpose":
+        # Only words that name or describe a purpose are stored, whoever read them (our parser or an LLM).
+        plain = s.get("asking") == "loan_purpose"
+        said = purpose_phrase(words, plain)
+        if said is None:
+            return ("invalid", "unclear", None)
+        return ("ok", purpose_phrase(raw, plain) or said)
     n = valid(key, raw)
     if n is None:
         return ("invalid", "unclear", None)
@@ -212,10 +259,20 @@ def _open(s, k):
                 or k in s["answers"] or k in s["skipped"] or _skip(k, s["answers"]))
 
 
+def question_order():
+    """The fields in the order they are asked: the purpose first, or second (after the amount) when
+    PURPOSE_FIRST is off."""
+    if PURPOSE_FIRST:
+        return list(KEYS)
+    rest = [k for k in KEYS if k not in ("loan_amount", "loan_purpose")]
+    return ["loan_amount", "loan_purpose"] + rest
+
+
 def next_field(s):
+    order = question_order()
     if not SHORT_CALL:
-        return next((f["key"] for f in FIELDS if _open(s, f["key"])), "done")
-    rule = [k for k in KEYS if (k in RULE_FIELDS or k == "loan_purpose") and _open(s, k)]  # purpose: asked first
+        return next((k for k in order if _open(s, k)), "done")
+    rule = [k for k in order if (k in RULE_FIELDS or k == "loan_purpose") and _open(s, k)]  # purpose: asked early
     if rule:
         return rule[0]
     return _model_question(s)
