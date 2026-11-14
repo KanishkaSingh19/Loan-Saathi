@@ -38,7 +38,9 @@ FIELDS = [
     # Repayment history (features.HISTORY_FEATURES, +0.02 AUC). First-time borrowers hear only two of these.
     {"key": "past_loans",
      "en": "Including closed ones, how many loans have you taken in your life? Say 'none' if this is your first.",
-     "hi": "Ab tak kul kitne loan liye hain, band ho chuke bhi milakar? Pehli baar hai toh 'koi nahi' boliye."},
+     "hi": "Ab tak kul kitne loan liye hain, band ho chuke bhi milakar? Pehli baar hai toh 'koi nahi' boliye.",
+     "brief": {"en": "Including closed ones, how many loans have you taken in your life?",
+               "hi": "Ab tak kul kitne loan liye hain, band ho chuke bhi milakar?"}},
     {"key": "ever_refused",
      "en": "Has a loan application of yours ever been refused?",
      "hi": "Kya kabhi aapki koi loan application reject hui hai?"},

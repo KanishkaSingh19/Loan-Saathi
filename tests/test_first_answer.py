@@ -178,3 +178,16 @@ def test_the_order_in_use_is_the_one_the_benchmark_supports():
     default_purpose_first = "PURPOSE_FIRST\", \"1\"" in (ROOT / "src" / "converse" / "settings.py").read_text(
         encoding="utf-8")
     assert default_purpose_first == (not shorter)
+
+
+def test_the_past_loans_re_ask_says_none_once(monkeypatch):
+    monkeypatch.setattr(cv, "ASK_LOAN_PURPOSE", False)
+    monkeypatch.setattr(cv, "SHORT_CALL", False)
+    s, _ = cv.start("hi")
+    for k, v in {"loan_amount": 100000, "tenure_months": 24, "monthly_income": 30000, "work": "driver",
+                 "years_in_work": 5, "other_loans_count": 0}.items():
+        cv._set(s, k, v, str(v))
+    s["asking"] = "past_loans"
+    assert cv._question(s, "past_loans").count("koi nahi") == 1
+    again = cv._question(s, "past_loans", brief=True) + " " + cv.HELP["past_loans"]["hi"]
+    assert again.count("koi nahi") == 1, again
