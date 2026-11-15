@@ -21,7 +21,10 @@ The page is a static site and opens at once. The API behind it runs on free host
 page wakes it as it opens, so if nobody has used the demo for 15 minutes, Saathi's first reply can take up to a
 minute. No sign-in is needed: press **Talk to Saathi** and speak, or type.
 
-<!-- Add 20–30 second demo GIF/video here -->
+![A typed call with Saathi: the questions, the read-back, the result and a what-if](docs/screenshots/demo.gif)
+
+*A typed call by a demo applicant on a local run (no live LLM or speech): questions, read-back, result, what-if.
+Recorded by [`scripts/record_demo_gif.py`](scripts/record_demo_gif.py). A voice recording is still to come.*
 
 ---
 
