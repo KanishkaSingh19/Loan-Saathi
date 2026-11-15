@@ -1,0 +1,1232 @@
+{
+ "caller": "Demo: asks too much",
+ "label": "Example — not your result",
+ "language": "hi",
+ "note": "A made-up caller. Every line and number below was produced by Saathi's own code for these answers.",
+ "result": {
+  "assessment": {
+   "affordability": {
+    "help": "The most a new EMI can be while all your EMIs stay within half of your income.",
+    "source": "rules",
+    "source_text": "Based on affordability rules",
+    "text": "₹10,500/month",
+    "value": 10500
+   },
+   "completeness": [
+    {
+     "label": "Monthly income",
+     "note": "",
+     "state": "known"
+    },
+    {
+     "label": "Requested loan",
+     "note": "",
+     "state": "known"
+    },
+    {
+     "label": "Existing EMI",
+     "note": "",
+     "state": "known"
+    },
+    {
+     "label": "Existing debt",
+     "note": "",
+     "state": "known"
+    },
+    {
+     "label": "Tenure",
+     "note": "",
+     "state": "known"
+    },
+    {
+     "label": "Work type",
+     "note": "",
+     "state": "known"
+    },
+    {
+     "label": "Years in work",
+     "note": "",
+     "state": "known"
+    },
+    {
+     "label": "Housing",
+     "note": "Not given",
+     "state": "missing"
+    },
+    {
+     "label": "Age",
+     "note": "",
+     "state": "known"
+    },
+    {
+     "label": "Repayment history",
+     "note": "As you told us",
+     "state": "known"
+    },
+    {
+     "label": "Credit bureau report unavailable",
+     "note": "Not checked in a pre-screening; loans and repayment history are as you told us.",
+     "state": "unavailable"
+    },
+    {
+     "label": "Income proof unavailable",
+     "note": "Income is self-reported until salary slips or bank statements are checked.",
+     "state": "unavailable"
+    },
+    {
+     "label": "Employment verification unavailable",
+     "note": "Work and years in work are self-reported.",
+     "state": "unavailable"
+    }
+   ],
+   "decision_label": "Smaller amount suggested",
+   "numbers_check": {
+    "against_answers": true,
+    "checked": 18,
+    "mismatches": [],
+    "passed": true
+   },
+   "outcome": {
+    "detail": "The full amount would put too much pressure on your monthly income. A smaller loan keeps all your EMIs within the affordability rules.",
+    "title": "Lower-burden option recommended",
+    "tone": "warn"
+   },
+   "path_to_yes": [
+    {
+     "source": "rules",
+     "text": "Over 38 months instead of 24, the EMI would be about ₹10,415 a month, within the rule.",
+     "text_hi": "24 ki jagah 38 mahine mein EMI lagbhag ₹10,415 mahina hogi, jo rule ke andar hai."
+    },
+    {
+     "source": "rules",
+     "text": "With your current EMIs, a loan of up to ₹2,10,000 over 24 months fits now.",
+     "text_hi": "Abhi ki EMI ke saath, 24 mahine mein ₹2,10,000 tak ka loan rule mein aata hai."
+    }
+   ],
+   "picture": {
+    "burden": {
+     "comfort": 40,
+     "detail": "Above the 50% limit the affordability rules allow.",
+     "level": "over",
+     "limit": 50,
+     "percent": 68,
+     "source": "rules",
+     "source_text": "Based on affordability rules",
+     "text": "68% of your monthly income would go to EMIs"
+    },
+    "emi_limit": {
+     "source": "rules",
+     "source_text": "Based on affordability rules",
+     "text": "₹12,500",
+     "value": 12500
+    },
+    "existing_debt": {
+     "source": "you",
+     "source_text": "You told us",
+     "text": "₹40,000",
+     "value": 40000
+    },
+    "existing_emi": {
+     "source": "you",
+     "source_text": "You told us",
+     "text": "₹2,000",
+     "value": 2000
+    },
+    "monthly_income": {
+     "source": "you",
+     "source_text": "You told us",
+     "text": "₹25,000",
+     "value": 25000
+    },
+    "new_emi": {
+     "source": "calc",
+     "source_text": "Calculated by Loan-Saathi at an assumed 18% yearly interest",
+     "text": "₹14,977",
+     "value": 14977
+    },
+    "remaining_income": {
+     "source": "math",
+     "source_text": "Calculated by Loan-Saathi",
+     "text": "₹8,023",
+     "value": 8023
+    },
+    "requested_loan": {
+     "source": "you",
+     "source_text": "You told us",
+     "text": "₹3,00,000",
+     "value": 300000
+    },
+    "shares": {
+     "existing_emi": 8.0,
+     "limit": 50.0,
+     "new_emi": 59.9,
+     "remaining": 32.1
+    },
+    "tenure": {
+     "source": "you",
+     "source_text": "You told us",
+     "text": "24 months",
+     "value": 24
+    },
+    "total_obligations": {
+     "source": "math",
+     "source_text": "Calculated by Loan-Saathi",
+     "text": "₹16,977",
+     "value": 16977
+    }
+   },
+   "requested_emi": {
+    "help": "Your estimated monthly payment for the loan you asked for.",
+    "high": 15861,
+    "low": 14404,
+    "source": "calc_range",
+    "source_text": "Calculated by Loan-Saathi across 14–24% yearly interest (the rules use 18%)",
+    "text": "₹14,404–₹15,861/month",
+    "value": 14977
+   },
+   "requested_loan": {
+    "source": "you",
+    "source_text": "You told us",
+    "text": "₹3,00,000",
+    "value": 300000
+   },
+   "risk": {
+    "band": "low",
+    "help": "How often people with similar answers had trouble repaying, in past records: low, medium or high.",
+    "source": "model",
+    "source_text": "Estimated by model",
+    "text": "LOW"
+   },
+   "safety": {
+    "checks": [
+     {
+      "detail": "Loan amount and monthly income are known.",
+      "id": "required",
+      "label": "Required information available",
+      "state": "pass"
+     },
+     {
+      "detail": "Every value is within a sensible range.",
+      "id": "validated",
+      "label": "Financial values validated",
+      "state": "pass"
+     },
+     {
+      "detail": "You confirmed the details.",
+      "id": "confirmed",
+      "label": "User confirmation completed",
+      "state": "pass"
+     },
+     {
+      "detail": "No conflicting answers remain.",
+      "id": "contradictions",
+      "label": "Contradictions resolved",
+      "state": "pass"
+     },
+     {
+      "detail": "Answers are consistent with each other.",
+      "id": "consistency",
+      "label": "Safety rules passed",
+      "state": "pass"
+     },
+     {
+      "detail": "₹40,000 still owed is 1.6 months of income (limit 24).",
+      "id": "debt",
+      "label": "Debt checked",
+      "state": "pass"
+     },
+     {
+      "detail": "All EMIs together would be 68% of income (limit 50%).",
+      "id": "affordability",
+      "label": "EMI affordability checked",
+      "state": "flag"
+     }
+    ],
+    "passed": true
+   },
+   "spoken": {
+    "en": "This loan may put too much pressure on your monthly income. Your estimated affordable EMI for a new loan is ₹10,500 a month. The loan you asked for would have an EMI of about ₹14,404 to ₹15,861 a month, depending on the lender's interest rate. Estimated risk is low. This is a pre-screening estimate, not a lender's decision.",
+    "hi": "Yeh loan aapki mahine ki kamaai par zyada dabaav daal sakta hai. Naye loan ke liye aapki anumanit affordable EMI ₹10,500 mahina hai. Aapke maange hue loan ki EMI lagbhag ₹14,404 se ₹15,861 mahina hogi, lender ke byaaj ke hisaab se. Anumanit risk kam hai. Yeh sirf pre-screening ka anumaan hai, lender ka faisla nahi."
+   },
+   "status": "pressure",
+   "status_text": "This loan may put too much pressure on your monthly income.",
+   "suggested_range": {
+    "help": "Loan amounts whose EMIs keep all your EMIs within 40% to 50% of your income.",
+    "high": 210000,
+    "low": 160000,
+    "source": "rules",
+    "source_text": "Based on affordability rules (all EMIs within 40% to 50% of income)",
+    "text": "₹1,60,000 – ₹2,10,000"
+   },
+   "why": {
+    "helping": [
+     {
+      "basis": "Risk model factor: whether an EMI was ever paid late. It reflects how often past borrowers with a similar answer had trouble repaying; it is not a judgement about you.",
+      "quotes": [
+       {
+        "field": "ever_late",
+        "label": "Ever paid an EMI late",
+        "said": "nahi"
+       }
+      ],
+      "source": "model",
+      "text": "EMIs have been paid on time.",
+      "uses": [
+       "ever_late"
+      ]
+     },
+     {
+      "basis": "Risk model factor: years in your current work. It reflects how often past borrowers with a similar answer had trouble repaying; it is not a judgement about you.",
+      "quotes": [
+       {
+        "field": "years_in_work",
+        "label": "Years in work",
+        "said": "6 saal"
+       }
+      ],
+      "source": "model",
+      "text": "6 years of steady work.",
+      "uses": [
+       "years_in_work"
+      ]
+     }
+    ],
+    "note": "Risk factors come from patterns in past borrowers' repayment records. They describe what usually went with repayment trouble, not a judgement about you. Gender and marital status are never used, and age is never given as a reason.",
+    "risk": [
+     {
+      "basis": "Affordability rule: all your EMIs together must stay within 50% of your monthly income.",
+      "quotes": [
+       {
+        "field": "loan_amount",
+        "label": "Requested loan",
+        "said": "3 lakh"
+       },
+       {
+        "field": "tenure_months",
+        "label": "Tenure",
+        "said": "2 saal"
+       },
+       {
+        "field": "monthly_income",
+        "label": "Monthly income",
+        "said": "25 hazaar"
+       },
+       {
+        "field": "other_loans_emi",
+        "label": "Existing EMI",
+        "said": "2000"
+       }
+      ],
+      "source": "rules",
+      "text": "Requested EMI of ₹14,977/month is above your estimated affordability of ₹10,500/month.",
+      "uses": [
+       "loan_amount",
+       "tenure_months",
+       "monthly_income",
+       "other_loans_emi"
+      ]
+     }
+    ]
+   }
+  },
+  "decision": "counter_offer",
+  "documents": {
+   "en": [
+    {
+     "key": "pan",
+     "text": "PAN card"
+    },
+    {
+     "key": "aadhaar",
+     "text": "Aadhaar (or another address proof)"
+    },
+    {
+     "key": "photo",
+     "text": "Two recent passport-size photos"
+    },
+    {
+     "key": "salary_slips",
+     "text": "Your last 3 salary slips"
+    },
+    {
+     "key": "form16",
+     "text": "Form 16 from your employer"
+    },
+    {
+     "key": "bank_3m",
+     "text": "Bank statements for the last 3 months (the account your salary comes into)"
+    }
+   ],
+   "hi": [
+    {
+     "key": "pan",
+     "text": "PAN card"
+    },
+    {
+     "key": "aadhaar",
+     "text": "Aadhaar (ya koi aur pate ka saboot)"
+    },
+    {
+     "key": "photo",
+     "text": "Do haal ki passport size photo"
+    },
+    {
+     "key": "salary_slips",
+     "text": "Pichhli 3 salary slip"
+    },
+    {
+     "key": "form16",
+     "text": "Employer ka Form 16"
+    },
+    {
+     "key": "bank_3m",
+     "text": "Pichhle 3 mahine ki bank statement (jis khaate mein salary aati hai)"
+    }
+   ]
+  },
+  "documents_note": {
+   "en": "Usually asked for; your lender may ask for others. Loan-Saathi never asks for or keeps these documents.",
+   "hi": "Aam taur par yeh maange jaate hain; aapka lender kuch aur bhi maang sakta hai. Loan-Saathi in documents ko na maangta hai, na rakhta hai."
+  },
+  "offer_amount": 210000,
+  "offer_amount_text": "₹2,10,000",
+  "offer_emi_range_text": "₹10,083–₹11,103",
+  "risk_band": "low",
+  "tenure_months": 24
+ },
+ "turns": [
+  {
+   "asking": "loan_purpose",
+   "fields": {},
+   "progress": {
+    "number": 1,
+    "remaining": 17,
+    "total": 17
+   },
+   "stage": "EXTRACT",
+   "state": "COLLECTING_PROFILE",
+   "text": "Namaste! Main Loan Saathi hoon. Main kuch aasaan sawaal poochkar bataunga ki aapko kitna loan mil sakta hai. Yeh sirf ek pre-screening hai, final approval nahi. Abhi aapke jawaab save nahi ho rahe. Loan kis cheez ke liye chahiye? Jaise gaadi, padhai, business, ghar, ya koi personal zaroorat.",
+   "who": "saathi"
+  },
+  {
+   "text": "personal zaroorat",
+   "who": "caller"
+  },
+  {
+   "asking": "loan_amount",
+   "fields": {
+    "loan_purpose": {
+     "status": "validated",
+     "value": "personal zaroorat"
+    }
+   },
+   "progress": {
+    "number": 2,
+    "remaining": 16,
+    "total": 17
+   },
+   "stage": "EXTRACT",
+   "state": "COLLECTING_PROFILE",
+   "text": "Aapko kitne ka loan chahiye?",
+   "who": "saathi"
+  },
+  {
+   "text": "3 lakh",
+   "who": "caller"
+  },
+  {
+   "asking": "tenure_months",
+   "fields": {
+    "loan_amount": {
+     "status": "validated",
+     "value": 300000.0
+    },
+    "loan_purpose": {
+     "status": "validated",
+     "value": "personal zaroorat"
+    }
+   },
+   "progress": {
+    "number": 3,
+    "remaining": 15,
+    "total": 17
+   },
+   "stage": "EXTRACT",
+   "state": "COLLECTING_PROFILE",
+   "text": "Yeh loan aap kitne mahine ya saal mein chukana chahenge? Pakka na ho toh 'aap bataiye' boliye. Personal loan aam taur par 1 se 5 saal ka hota hai.",
+   "who": "saathi"
+  },
+  {
+   "text": "2 saal",
+   "who": "caller"
+  },
+  {
+   "asking": "monthly_income",
+   "fields": {
+    "loan_amount": {
+     "status": "validated",
+     "value": 300000.0
+    },
+    "loan_purpose": {
+     "status": "validated",
+     "value": "personal zaroorat"
+    },
+    "tenure_months": {
+     "status": "validated",
+     "value": 24.0
+    }
+   },
+   "progress": {
+    "number": 4,
+    "remaining": 14,
+    "total": 17
+   },
+   "stage": "EXTRACT",
+   "state": "COLLECTING_PROFILE",
+   "text": "Aap mahine mein lagbhag kitna kamaate hain?",
+   "who": "saathi"
+  },
+  {
+   "text": "25 hazaar",
+   "who": "caller"
+  },
+  {
+   "asking": "other_loans_count",
+   "fields": {
+    "loan_amount": {
+     "status": "validated",
+     "value": 300000.0
+    },
+    "loan_purpose": {
+     "status": "validated",
+     "value": "personal zaroorat"
+    },
+    "monthly_income": {
+     "status": "validated",
+     "value": 25000.0
+    },
+    "tenure_months": {
+     "status": "validated",
+     "value": 24.0
+    }
+   },
+   "progress": {
+    "number": 5,
+    "remaining": 13,
+    "total": 17
+   },
+   "stage": "EXTRACT",
+   "state": "COLLECTING_PROFILE",
+   "text": "Kya abhi koi aur loan chal raha hai? Agar haan, toh kitne?",
+   "who": "saathi"
+  },
+  {
+   "text": "1",
+   "who": "caller"
+  },
+  {
+   "asking": "other_loans_emi",
+   "fields": {
+    "loan_amount": {
+     "status": "validated",
+     "value": 300000.0
+    },
+    "loan_purpose": {
+     "status": "validated",
+     "value": "personal zaroorat"
+    },
+    "monthly_income": {
+     "status": "validated",
+     "value": 25000.0
+    },
+    "other_loans_count": {
+     "status": "validated",
+     "value": 1
+    },
+    "tenure_months": {
+     "status": "validated",
+     "value": 24.0
+    }
+   },
+   "progress": {
+    "number": 6,
+    "remaining": 12,
+    "total": 17
+   },
+   "stage": "EXTRACT",
+   "state": "COLLECTING_PROFILE",
+   "text": "Un sab loans ki total EMI mahine ki kitni jaati hai?",
+   "who": "saathi"
+  },
+  {
+   "text": "2000",
+   "who": "caller"
+  },
+  {
+   "asking": "other_loans_outstanding",
+   "fields": {
+    "loan_amount": {
+     "status": "validated",
+     "value": 300000.0
+    },
+    "loan_purpose": {
+     "status": "validated",
+     "value": "personal zaroorat"
+    },
+    "monthly_income": {
+     "status": "validated",
+     "value": 25000.0
+    },
+    "other_loans_count": {
+     "status": "validated",
+     "value": 1
+    },
+    "other_loans_emi": {
+     "status": "validated",
+     "value": 2000.0
+    },
+    "tenure_months": {
+     "status": "validated",
+     "value": 24.0
+    }
+   },
+   "progress": {
+    "number": 7,
+    "remaining": 11,
+    "total": 17
+   },
+   "stage": "EXTRACT",
+   "state": "COLLECTING_PROFILE",
+   "text": "Aur un loans par abhi kul kitna chukana baaki hai?",
+   "who": "saathi"
+  },
+  {
+   "text": "40 hazaar",
+   "who": "caller"
+  },
+  {
+   "asking": "work",
+   "fields": {
+    "loan_amount": {
+     "status": "validated",
+     "value": 300000.0
+    },
+    "loan_purpose": {
+     "status": "validated",
+     "value": "personal zaroorat"
+    },
+    "monthly_income": {
+     "status": "validated",
+     "value": 25000.0
+    },
+    "other_loans_count": {
+     "status": "validated",
+     "value": 1
+    },
+    "other_loans_emi": {
+     "status": "validated",
+     "value": 2000.0
+    },
+    "other_loans_outstanding": {
+     "status": "validated",
+     "value": 40000.0
+    },
+    "tenure_months": {
+     "status": "validated",
+     "value": 24.0
+    }
+   },
+   "progress": {
+    "number": 8,
+    "remaining": 10,
+    "total": 17
+   },
+   "stage": "EXTRACT",
+   "state": "COLLECTING_PROFILE",
+   "text": "Aap kya kaam karte hain?",
+   "who": "saathi"
+  },
+  {
+   "text": "private company me sales",
+   "who": "caller"
+  },
+  {
+   "asking": "years_in_work",
+   "fields": {
+    "loan_amount": {
+     "status": "validated",
+     "value": 300000.0
+    },
+    "loan_purpose": {
+     "status": "validated",
+     "value": "personal zaroorat"
+    },
+    "monthly_income": {
+     "status": "validated",
+     "value": 25000.0
+    },
+    "other_loans_count": {
+     "status": "validated",
+     "value": 1
+    },
+    "other_loans_emi": {
+     "status": "validated",
+     "value": 2000.0
+    },
+    "other_loans_outstanding": {
+     "status": "validated",
+     "value": 40000.0
+    },
+    "tenure_months": {
+     "status": "validated",
+     "value": 24.0
+    },
+    "work": {
+     "status": "validated",
+     "value": "private company me sales"
+    }
+   },
+   "progress": {
+    "number": 9,
+    "remaining": 9,
+    "total": 17
+   },
+   "stage": "EXTRACT",
+   "state": "COLLECTING_PROFILE",
+   "text": "Yeh kaam aap kitne saal se kar rahe hain?",
+   "who": "saathi"
+  },
+  {
+   "text": "6 saal",
+   "who": "caller"
+  },
+  {
+   "asking": "past_loans",
+   "fields": {
+    "loan_amount": {
+     "status": "validated",
+     "value": 300000.0
+    },
+    "loan_purpose": {
+     "status": "validated",
+     "value": "personal zaroorat"
+    },
+    "monthly_income": {
+     "status": "validated",
+     "value": 25000.0
+    },
+    "other_loans_count": {
+     "status": "validated",
+     "value": 1
+    },
+    "other_loans_emi": {
+     "status": "validated",
+     "value": 2000.0
+    },
+    "other_loans_outstanding": {
+     "status": "validated",
+     "value": 40000.0
+    },
+    "tenure_months": {
+     "status": "validated",
+     "value": 24.0
+    },
+    "work": {
+     "status": "validated",
+     "value": "private company me sales"
+    },
+    "years_in_work": {
+     "status": "validated",
+     "value": 6.0
+    }
+   },
+   "progress": {
+    "number": 10,
+    "remaining": 8,
+    "total": 17
+   },
+   "stage": "EXTRACT",
+   "state": "COLLECTING_PROFILE",
+   "text": "Ab tak kul kitne loan liye hain, band ho chuke bhi milakar? Pehli baar hai toh 'koi nahi' boliye.",
+   "who": "saathi"
+  },
+  {
+   "text": "2",
+   "who": "caller"
+  },
+  {
+   "asking": "ever_refused",
+   "fields": {
+    "loan_amount": {
+     "status": "validated",
+     "value": 300000.0
+    },
+    "loan_purpose": {
+     "status": "validated",
+     "value": "personal zaroorat"
+    },
+    "monthly_income": {
+     "status": "validated",
+     "value": 25000.0
+    },
+    "other_loans_count": {
+     "status": "validated",
+     "value": 1
+    },
+    "other_loans_emi": {
+     "status": "validated",
+     "value": 2000.0
+    },
+    "other_loans_outstanding": {
+     "status": "validated",
+     "value": 40000.0
+    },
+    "past_loans": {
+     "status": "validated",
+     "value": 2
+    },
+    "tenure_months": {
+     "status": "validated",
+     "value": 24.0
+    },
+    "work": {
+     "status": "validated",
+     "value": "private company me sales"
+    },
+    "years_in_work": {
+     "status": "validated",
+     "value": 6.0
+    }
+   },
+   "progress": {
+    "number": 11,
+    "remaining": 7,
+    "total": 17
+   },
+   "stage": "EXTRACT",
+   "state": "COLLECTING_PROFILE",
+   "text": "Kya kabhi aapki koi loan application reject hui hai?",
+   "who": "saathi"
+  },
+  {
+   "text": "nahi",
+   "who": "caller"
+  },
+  {
+   "asking": "ever_late",
+   "fields": {
+    "ever_refused": {
+     "status": "validated",
+     "value": 0
+    },
+    "loan_amount": {
+     "status": "validated",
+     "value": 300000.0
+    },
+    "loan_purpose": {
+     "status": "validated",
+     "value": "personal zaroorat"
+    },
+    "monthly_income": {
+     "status": "validated",
+     "value": 25000.0
+    },
+    "other_loans_count": {
+     "status": "validated",
+     "value": 1
+    },
+    "other_loans_emi": {
+     "status": "validated",
+     "value": 2000.0
+    },
+    "other_loans_outstanding": {
+     "status": "validated",
+     "value": 40000.0
+    },
+    "past_loans": {
+     "status": "validated",
+     "value": 2
+    },
+    "tenure_months": {
+     "status": "validated",
+     "value": 24.0
+    },
+    "work": {
+     "status": "validated",
+     "value": "private company me sales"
+    },
+    "years_in_work": {
+     "status": "validated",
+     "value": 6.0
+    }
+   },
+   "progress": {
+    "number": 12,
+    "remaining": 6,
+    "total": 17
+   },
+   "stage": "EXTRACT",
+   "state": "COLLECTING_PROFILE",
+   "text": "Kya aapne kabhi koi EMI der se bhari hai?",
+   "who": "saathi"
+  },
+  {
+   "text": "nahi",
+   "who": "caller"
+  },
+  {
+   "asking": "age",
+   "fields": {
+    "ever_late": {
+     "status": "validated",
+     "value": 0
+    },
+    "ever_refused": {
+     "status": "validated",
+     "value": 0
+    },
+    "loan_amount": {
+     "status": "validated",
+     "value": 300000.0
+    },
+    "loan_purpose": {
+     "status": "validated",
+     "value": "personal zaroorat"
+    },
+    "monthly_income": {
+     "status": "validated",
+     "value": 25000.0
+    },
+    "other_loans_count": {
+     "status": "validated",
+     "value": 1
+    },
+    "other_loans_emi": {
+     "status": "validated",
+     "value": 2000.0
+    },
+    "other_loans_outstanding": {
+     "status": "validated",
+     "value": 40000.0
+    },
+    "past_loans": {
+     "status": "validated",
+     "value": 2
+    },
+    "tenure_months": {
+     "status": "validated",
+     "value": 24.0
+    },
+    "work": {
+     "status": "validated",
+     "value": "private company me sales"
+    },
+    "years_in_work": {
+     "status": "validated",
+     "value": 6.0
+    }
+   },
+   "progress": {
+    "number": 13,
+    "remaining": 3,
+    "total": 15
+   },
+   "stage": "EXTRACT",
+   "state": "COLLECTING_PROFILE",
+   "text": "Aapki umar kitni hai?",
+   "who": "saathi"
+  },
+  {
+   "text": "34",
+   "who": "caller"
+  },
+  {
+   "asking": "overdue_now",
+   "fields": {
+    "age": {
+     "status": "validated",
+     "value": 34
+    },
+    "ever_late": {
+     "status": "validated",
+     "value": 0
+    },
+    "ever_refused": {
+     "status": "validated",
+     "value": 0
+    },
+    "loan_amount": {
+     "status": "validated",
+     "value": 300000.0
+    },
+    "loan_purpose": {
+     "status": "validated",
+     "value": "personal zaroorat"
+    },
+    "monthly_income": {
+     "status": "validated",
+     "value": 25000.0
+    },
+    "other_loans_count": {
+     "status": "validated",
+     "value": 1
+    },
+    "other_loans_emi": {
+     "status": "validated",
+     "value": 2000.0
+    },
+    "other_loans_outstanding": {
+     "status": "validated",
+     "value": 40000.0
+    },
+    "past_loans": {
+     "status": "validated",
+     "value": 2
+    },
+    "tenure_months": {
+     "status": "validated",
+     "value": 24.0
+    },
+    "work": {
+     "status": "validated",
+     "value": "private company me sales"
+    },
+    "years_in_work": {
+     "status": "validated",
+     "value": 6.0
+    }
+   },
+   "progress": {
+    "number": 14,
+    "remaining": 2,
+    "total": 15
+   },
+   "stage": "EXTRACT",
+   "state": "COLLECTING_PROFILE",
+   "text": "Bas do sawaal aur. Kya abhi koi EMI overdue hai, yaani bharni baaki reh gayi hai?",
+   "who": "saathi"
+  },
+  {
+   "text": "nahi",
+   "who": "caller"
+  },
+  {
+   "asking": "confirm",
+   "fields": {
+    "age": {
+     "status": "validated",
+     "value": 34
+    },
+    "ever_late": {
+     "status": "validated",
+     "value": 0
+    },
+    "ever_refused": {
+     "status": "validated",
+     "value": 0
+    },
+    "loan_amount": {
+     "status": "validated",
+     "value": 300000.0
+    },
+    "loan_purpose": {
+     "status": "validated",
+     "value": "personal zaroorat"
+    },
+    "monthly_income": {
+     "status": "validated",
+     "value": 25000.0
+    },
+    "other_loans_count": {
+     "status": "validated",
+     "value": 1
+    },
+    "other_loans_emi": {
+     "status": "validated",
+     "value": 2000.0
+    },
+    "other_loans_outstanding": {
+     "status": "validated",
+     "value": 40000.0
+    },
+    "overdue_now": {
+     "status": "validated",
+     "value": 0
+    },
+    "past_loans": {
+     "status": "validated",
+     "value": 2
+    },
+    "tenure_months": {
+     "status": "validated",
+     "value": 24.0
+    },
+    "work": {
+     "status": "validated",
+     "value": "private company me sales"
+    },
+    "years_in_work": {
+     "status": "validated",
+     "value": 6.0
+    }
+   },
+   "progress": null,
+   "stage": "CONFIRM",
+   "state": "VERIFYING_INFORMATION",
+   "text": "Maine yeh samjha: loan ₹3,00,000, 24 mahine mein; kamaai ₹25,000 mahina (Naukri (salary)); 1 aur loan, EMI ₹2,000, baaki ₹40,000. Kya yeh sab sahi hai? 'Haan' boliye, ya bataiye kya badalna hai.",
+   "who": "saathi"
+  },
+  {
+   "text": "Haan, sab sahi hai",
+   "who": "caller"
+  },
+  {
+   "asking": "done",
+   "fields": {
+    "age": {
+     "status": "confirmed",
+     "value": 34
+    },
+    "ever_late": {
+     "status": "confirmed",
+     "value": 0
+    },
+    "ever_refused": {
+     "status": "confirmed",
+     "value": 0
+    },
+    "loan_amount": {
+     "status": "confirmed",
+     "value": 300000.0
+    },
+    "loan_purpose": {
+     "status": "confirmed",
+     "value": "personal zaroorat"
+    },
+    "monthly_income": {
+     "status": "confirmed",
+     "value": 25000.0
+    },
+    "other_loans_count": {
+     "status": "confirmed",
+     "value": 1
+    },
+    "other_loans_emi": {
+     "status": "confirmed",
+     "value": 2000.0
+    },
+    "other_loans_outstanding": {
+     "status": "confirmed",
+     "value": 40000.0
+    },
+    "overdue_now": {
+     "status": "confirmed",
+     "value": 0
+    },
+    "past_loans": {
+     "status": "confirmed",
+     "value": 2
+    },
+    "tenure_months": {
+     "status": "confirmed",
+     "value": 24.0
+    },
+    "work": {
+     "status": "confirmed",
+     "value": "private company me sales"
+    },
+    "years_in_work": {
+     "status": "confirmed",
+     "value": 6.0
+    }
+   },
+   "progress": null,
+   "result": true,
+   "stage": "EXPLAIN",
+   "state": "SHOWING_RESULT",
+   "text": "Aapki maangi hui rakam se EMI aapki kamaai ke aadhe se zyada ho jaati. ₹2,10,000, 24 mahine ke liye, EMI lagbhag ₹10,083 se ₹11,103 mahina, aapki kamaai mein fit ho sakta hai. Kya yeh theek rahega?",
+   "who": "saathi"
+  },
+  {
+   "text": "agar 1 lakh loon toh?",
+   "who": "caller"
+  },
+  {
+   "asking": "done",
+   "fields": {
+    "age": {
+     "status": "confirmed",
+     "value": 34
+    },
+    "ever_late": {
+     "status": "confirmed",
+     "value": 0
+    },
+    "ever_refused": {
+     "status": "confirmed",
+     "value": 0
+    },
+    "loan_amount": {
+     "status": "confirmed",
+     "value": 300000.0
+    },
+    "loan_purpose": {
+     "status": "confirmed",
+     "value": "personal zaroorat"
+    },
+    "monthly_income": {
+     "status": "confirmed",
+     "value": 25000.0
+    },
+    "other_loans_count": {
+     "status": "confirmed",
+     "value": 1
+    },
+    "other_loans_emi": {
+     "status": "confirmed",
+     "value": 2000.0
+    },
+    "other_loans_outstanding": {
+     "status": "confirmed",
+     "value": 40000.0
+    },
+    "overdue_now": {
+     "status": "confirmed",
+     "value": 0
+    },
+    "past_loans": {
+     "status": "confirmed",
+     "value": 2
+    },
+    "tenure_months": {
+     "status": "confirmed",
+     "value": 24.0
+    },
+    "work": {
+     "status": "confirmed",
+     "value": "private company me sales"
+    },
+    "years_in_work": {
+     "status": "confirmed",
+     "value": 6.0
+    }
+   },
+   "progress": null,
+   "simulation": true,
+   "stage": "SIMULATE",
+   "state": "WHAT_IF",
+   "text": "Simulation: ₹1,00,000, 24 mahine mein, EMI lagbhag ₹4,801 se ₹5,287 mahina, kul chukana lagbhag ₹1,19,818. Yeh aapki anumanit affordability ₹10,500 mahina ke andar hai. Yeh sirf simulation hai, lender ka offer ya approval nahi. Koi aur rakam ya samay try karna hai? Ya 'aage ke steps' boliye.",
+   "who": "saathi"
+  }
+ ],
+ "what_if": {
+  "asked": "agar 1 lakh loon toh?",
+  "emi_share": 28.0,
+  "emi_text": "₹4,801–₹5,287/month",
+  "label": "Simulation only — not a lender offer or approval.",
+  "loan_amount_text": "₹1,00,000",
+  "risk_text": "MEDIUM",
+  "status_text": "Within your estimated repayment capacity.",
+  "tenure_text": "24 months"
+ }
+}

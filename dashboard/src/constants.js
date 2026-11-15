@@ -113,3 +113,20 @@ export const START_CHIPS = {
 export function chipStart(field, chip, lang) {
   return { action: `prefill:${field}`, text: lang === "en" ? chip.en : chip.hi };
 }
+
+const YES_NO_FIELDS = new Set(["ever_refused", "ever_late", "late_last_year", "late_over_month", "overdue_now"]);
+const MONEY_FIELDS = new Set(["loan_amount", "monthly_income", "other_loans_emi", "other_loans_outstanding"]);
+const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+
+/**
+ * An answer as the call screen shows it: ₹80,000, 24 months, 6 yrs, Yes / No.
+ * @param {string} field
+ * @param {any} value
+ */
+export function showAnswer(field, value) {
+  if (MONEY_FIELDS.has(field)) return rupees.format(value);
+  if (field === "years_in_work" || field === "age") return `${value} yrs`;
+  if (field === "tenure_months") return `${value} months`;
+  if (YES_NO_FIELDS.has(field)) return value ? "Yes" : "No";
+  return String(value);
+}

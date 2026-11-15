@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError, converse, reportLatency, speak, transcribe, Unauthorized } from "../api";
 import { fetchClip, looksLikeEcho, openLiveMic, playPcm, speakStream, VOICE_LEVEL } from "../liveVoice";
 import { startRecording } from "../recorder";
-import { chipStart, SAID_LABELS, START_CHIPS } from "../constants";
+import { chipStart, SAID_LABELS, showAnswer, START_CHIPS } from "../constants";
 import AdvisorPanel from "./AdvisorPanel";
+import ExampleCall from "./ExampleCall";
 import Assessment from "./Assessment";
 import OfferCheck from "./OfferCheck";
 import { documentsFor, resultHero } from "../resultView";
@@ -22,18 +23,7 @@ const fillerCache = {};
 const ORDER = ["loan_purpose", "loan_amount", "tenure_months", "monthly_income", "work", "years_in_work", "other_loans_count",
   "other_loans_emi", "other_loans_outstanding", "past_loans", "ever_refused", "ever_late", "late_last_year",
   "late_over_month", "overdue_now", "housing", "age"];
-const YES_NO = new Set(["ever_refused", "ever_late", "late_last_year", "late_over_month", "overdue_now"]);
-
-const MONEY = new Set(["loan_amount", "monthly_income", "other_loans_emi", "other_loans_outstanding"]);
-const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
-
-function show(field, value) {
-  if (MONEY.has(field)) return rupees.format(value);
-  if (field === "years_in_work" || field === "age") return `${value} yrs`;
-  if (field === "tenure_months") return `${value} months`;
-  if (YES_NO.has(field)) return value ? "Yes" : "No";
-  return String(value);
-}
+const show = showAnswer;
 
 // Mirrors converse._skip(): questions that don't apply given earlier answers.
 function notNeeded(field, answers) {
@@ -84,6 +74,7 @@ export default function CallScreen({ apiKey, onUnauthorized, onOpenPrescreen, st
   const consent = false; // nothing is stored until the caller says yes in the call room (DPDP)
   const [consentAsked, setConsentAsked] = useState(false);
   const [leaving, setLeaving] = useState(false); // the landing page fading out before the call room
+  const [example, setExample] = useState(false); // "Hear an example call": a recorded call, no server needed
   // Fade the landing page out, then start the call (instantly when reduced motion is preferred).
   const go = (opts) => {
     const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -465,6 +456,10 @@ export default function CallScreen({ apiKey, onUnauthorized, onOpenPrescreen, st
   const changeBtn = call?.buttons?.find((b) => b.action === "change");
   const cardOn = verifying && cardRows.length > 0 && confirmBtn && changeBtn;
 
+  if (!call && !busy && !studyMode && example) {
+    return <ExampleCall onClose={() => setExample(false)} onStart={() => { setExample(false); go({ hands: true }); }} />;
+  }
+
   if (!call && !busy && !studyMode) {
     return (
       <main className="layout call-layout">
@@ -493,6 +488,12 @@ export default function CallScreen({ apiKey, onUnauthorized, onOpenPrescreen, st
               or type instead
             </button>
           </div>
+          <button type="button" className="example-button" disabled={leaving} onClick={() => setExample(true)}>
+            <span aria-hidden="true">▶</span> Hear an example call
+          </button>
+          <p className="hero-trust">
+            Free · No sign-up · Your answers go to no one unless you ask for a loan advisor
+          </p>
           <div className="hero-langs" role="group" aria-label="Language">
             {[["hi", "Hinglish"], ["en", "English"]].map(([id, label]) => (
               <button key={id} type="button" aria-pressed={lang === id} onClick={() => setLang(id)}>
@@ -505,7 +506,7 @@ export default function CallScreen({ apiKey, onUnauthorized, onOpenPrescreen, st
               <div key={field} className="chip-row" role="group" aria-label={lead}>
                 <span className="chip-lead">{lead}</span>
                 {START_CHIPS[field].map((chip) => (
-                  <button key={chip.label} type="button" className="chip" disabled={leaving}
+                  <button key={chip.label} type="button" className="start-chip" disabled={leaving}
                     onClick={() => go({ typing: true, chip: chipStart(field, chip, lang) })}>
                     {chip.label}
                   </button>
@@ -515,9 +516,6 @@ export default function CallScreen({ apiKey, onUnauthorized, onOpenPrescreen, st
             <p className="chip-note">Saathi will check this with you before anything is estimated.</p>
           </div>
           {error && <p className="call-error" role="alert">{error}</p>}
-          <p className="hero-trust">
-            Free · No sign-up · Your answers go to no one unless you ask for a loan advisor
-          </p>
           <p className="hero-disclaimer">This is an estimated pre-screening, not a lender approval.</p>
         </section>
       </main>

@@ -176,6 +176,7 @@ export default function Assessment({
   lang = "en",
   sessionId = "",
   advisorCase = "",
+  example = false, // the landing page's example call: nothing here may call the server
 }) {
   const [currentSim, setCurrentSim] = useState(null); // { loan, tenure } while a simulation is shown
   if (!assessment) return null;
@@ -190,7 +191,7 @@ export default function Assessment({
           <h2 id="assessment-title">Your Loan-Saathi assessment</h2>
           <p className="muted small">An estimate from what you shared. Not a lender&rsquo;s decision.</p>
         </div>
-        <ListenButton apiKey={apiKey} text={spokenText} onUnauthorized={onUnauthorized} />
+        {example ? null : <ListenButton apiKey={apiKey} text={spokenText} onUnauthorized={onUnauthorized} />}
       </header>
 
       {a.status === "paused" ? (
