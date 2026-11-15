@@ -1,0 +1,817 @@
+{
+ "ts": 1794721243.211345,
+ "method": "    python -I -X utf8 src/bench_seeded_errors.py             # score tests/seeded_errors.json -> reports/",
+ "source": "tests/seeded_errors.json",
+ "splits": {
+  "dev": {
+   "error_cases": 25,
+   "caught": 7,
+   "recovered": 2,
+   "silent": 16,
+   "detected": 9,
+   "detection_rate": 0.36,
+   "controls": 15,
+   "false_flags": 1,
+   "wrong": 0,
+   "false_flag_rate": 0.067,
+   "by_kind": {
+    "dropped_zero": {
+     "cases": 5,
+     "caught": 0,
+     "recovered": 0,
+     "silent": 5
+    },
+    "hindi_soundalike": {
+     "cases": 5,
+     "caught": 1,
+     "recovered": 0,
+     "silent": 4
+    },
+    "lakh_hazaar": {
+     "cases": 5,
+     "caught": 1,
+     "recovered": 0,
+     "silent": 4
+    },
+    "split_number": {
+     "cases": 5,
+     "caught": 1,
+     "recovered": 2,
+     "silent": 2
+    },
+    "teen_ty": {
+     "cases": 5,
+     "caught": 4,
+     "recovered": 0,
+     "silent": 1
+    }
+   }
+  },
+  "heldout": {
+   "error_cases": 25,
+   "caught": 9,
+   "recovered": 0,
+   "silent": 16,
+   "detected": 9,
+   "detection_rate": 0.36,
+   "controls": 15,
+   "false_flags": 0,
+   "wrong": 0,
+   "false_flag_rate": 0.0,
+   "by_kind": {
+    "dropped_zero": {
+     "cases": 5,
+     "caught": 0,
+     "recovered": 0,
+     "silent": 5
+    },
+    "hindi_soundalike": {
+     "cases": 5,
+     "caught": 0,
+     "recovered": 0,
+     "silent": 5
+    },
+    "lakh_hazaar": {
+     "cases": 5,
+     "caught": 2,
+     "recovered": 0,
+     "silent": 3
+    },
+    "split_number": {
+     "cases": 5,
+     "caught": 4,
+     "recovered": 0,
+     "silent": 1
+    },
+    "teen_ty": {
+     "cases": 5,
+     "caught": 3,
+     "recovered": 0,
+     "silent": 2
+    }
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "E01",
+   "kind": "teen_ty",
+   "split": "dev",
+   "field": "monthly_income",
+   "meant": "fourteen thousand",
+   "heard": "forty thousand",
+   "outcome": "caught"
+  },
+  {
+   "id": "E02",
+   "kind": "teen_ty",
+   "split": "heldout",
+   "field": "monthly_income",
+   "meant": "fifteen thousand rupees",
+   "heard": "fifty thousand rupees",
+   "outcome": "caught"
+  },
+  {
+   "id": "E03",
+   "kind": "teen_ty",
+   "split": "dev",
+   "field": "monthly_income",
+   "meant": "I earn sixteen thousand",
+   "heard": "I earn sixty thousand",
+   "outcome": "caught"
+  },
+  {
+   "id": "E04",
+   "kind": "teen_ty",
+   "split": "heldout",
+   "field": "monthly_income",
+   "meant": "about eighty thousand",
+   "heard": "about eighteen thousand",
+   "outcome": "caught"
+  },
+  {
+   "id": "E05",
+   "kind": "teen_ty",
+   "split": "dev",
+   "field": "loan_amount",
+   "meant": "seventy thousand",
+   "heard": "seventeen thousand",
+   "outcome": "caught"
+  },
+  {
+   "id": "E06",
+   "kind": "teen_ty",
+   "split": "heldout",
+   "field": "loan_amount",
+   "meant": "I need ninety thousand",
+   "heard": "I need nineteen thousand",
+   "outcome": "caught"
+  },
+  {
+   "id": "E07",
+   "kind": "teen_ty",
+   "split": "dev",
+   "field": "other_loans_emi",
+   "meant": "thirteen thousand",
+   "heard": "thirty thousand",
+   "outcome": "caught"
+  },
+  {
+   "id": "E08",
+   "kind": "teen_ty",
+   "split": "heldout",
+   "field": "tenure_months",
+   "meant": "eighteen months",
+   "heard": "eighty months",
+   "outcome": "silent"
+  },
+  {
+   "id": "E09",
+   "kind": "teen_ty",
+   "split": "dev",
+   "field": "tenure_months",
+   "meant": "thirty months",
+   "heard": "thirteen months",
+   "outcome": "silent"
+  },
+  {
+   "id": "E10",
+   "kind": "teen_ty",
+   "split": "heldout",
+   "field": "age",
+   "meant": "nineteen",
+   "heard": "ninety",
+   "outcome": "silent"
+  },
+  {
+   "id": "E11",
+   "kind": "hindi_soundalike",
+   "split": "dev",
+   "field": "monthly_income",
+   "meant": "pandrah hazaar",
+   "heard": "pachaas hazaar",
+   "outcome": "silent"
+  },
+  {
+   "id": "E12",
+   "kind": "hindi_soundalike",
+   "split": "heldout",
+   "field": "monthly_income",
+   "meant": "pachaas hazaar kamata hoon",
+   "heard": "pandrah hazaar kamata hoon",
+   "outcome": "silent"
+  },
+  {
+   "id": "E13",
+   "kind": "hindi_soundalike",
+   "split": "dev",
+   "field": "monthly_income",
+   "meant": "pachees hazaar",
+   "heard": "pachaas hazaar",
+   "outcome": "silent"
+  },
+  {
+   "id": "E14",
+   "kind": "hindi_soundalike",
+   "split": "heldout",
+   "field": "loan_amount",
+   "meant": "pachaas hazaar chahiye",
+   "heard": "pachees hazaar chahiye",
+   "outcome": "silent"
+  },
+  {
+   "id": "E15",
+   "kind": "hindi_soundalike",
+   "split": "dev",
+   "field": "loan_amount",
+   "meant": "saath hazaar",
+   "heard": "saat hazaar",
+   "outcome": "silent"
+  },
+  {
+   "id": "E16",
+   "kind": "hindi_soundalike",
+   "split": "heldout",
+   "field": "loan_amount",
+   "meant": "teen lakh",
+   "heard": "tees lakh",
+   "outcome": "silent"
+  },
+  {
+   "id": "E17",
+   "kind": "hindi_soundalike",
+   "split": "dev",
+   "field": "other_loans_emi",
+   "meant": "saat hazaar",
+   "heard": "saath hazaar",
+   "outcome": "caught"
+  },
+  {
+   "id": "E18",
+   "kind": "hindi_soundalike",
+   "split": "heldout",
+   "field": "other_loans_emi",
+   "meant": "pandrah sau",
+   "heard": "pachaas sau",
+   "outcome": "silent"
+  },
+  {
+   "id": "E19",
+   "kind": "hindi_soundalike",
+   "split": "dev",
+   "field": "tenure_months",
+   "meant": "pandrah mahine",
+   "heard": "pachaas mahine",
+   "outcome": "silent"
+  },
+  {
+   "id": "E20",
+   "kind": "hindi_soundalike",
+   "split": "heldout",
+   "field": "age",
+   "meant": "pachees saal",
+   "heard": "pachaas saal",
+   "outcome": "silent"
+  },
+  {
+   "id": "E21",
+   "kind": "lakh_hazaar",
+   "split": "dev",
+   "field": "loan_amount",
+   "meant": "3 lakh",
+   "heard": "3 hazaar",
+   "outcome": "silent"
+  },
+  {
+   "id": "E22",
+   "kind": "lakh_hazaar",
+   "split": "heldout",
+   "field": "loan_amount",
+   "meant": "do lakh chahiye",
+   "heard": "do hazaar chahiye",
+   "outcome": "silent"
+  },
+  {
+   "id": "E23",
+   "kind": "lakh_hazaar",
+   "split": "dev",
+   "field": "loan_amount",
+   "meant": "50 hazaar",
+   "heard": "50 lakh",
+   "outcome": "silent"
+  },
+  {
+   "id": "E24",
+   "kind": "lakh_hazaar",
+   "split": "heldout",
+   "field": "loan_amount",
+   "meant": "5 lakh ka loan",
+   "heard": "5 hazaar ka loan",
+   "outcome": "silent"
+  },
+  {
+   "id": "E25",
+   "kind": "lakh_hazaar",
+   "split": "dev",
+   "field": "monthly_income",
+   "meant": "30 hazaar",
+   "heard": "30 lakh",
+   "outcome": "caught"
+  },
+  {
+   "id": "E26",
+   "kind": "lakh_hazaar",
+   "split": "heldout",
+   "field": "monthly_income",
+   "meant": "bees hazaar kamata hoon",
+   "heard": "bees lakh kamata hoon",
+   "outcome": "caught"
+  },
+  {
+   "id": "E27",
+   "kind": "lakh_hazaar",
+   "split": "dev",
+   "field": "monthly_income",
+   "meant": "1 lakh",
+   "heard": "1 hazaar",
+   "outcome": "silent"
+  },
+  {
+   "id": "E28",
+   "kind": "lakh_hazaar",
+   "split": "heldout",
+   "field": "other_loans_emi",
+   "meant": "5 hazaar",
+   "heard": "5 lakh",
+   "outcome": "caught"
+  },
+  {
+   "id": "E29",
+   "kind": "lakh_hazaar",
+   "split": "dev",
+   "field": "other_loans_outstanding",
+   "meant": "2 lakh baaki hai",
+   "heard": "2 hazaar baaki hai",
+   "outcome": "silent"
+  },
+  {
+   "id": "E30",
+   "kind": "lakh_hazaar",
+   "split": "heldout",
+   "field": "other_loans_outstanding",
+   "meant": "80 hazaar",
+   "heard": "80 lakh",
+   "outcome": "silent"
+  },
+  {
+   "id": "E31",
+   "kind": "dropped_zero",
+   "split": "dev",
+   "field": "loan_amount",
+   "meant": "50000",
+   "heard": "5000",
+   "outcome": "silent"
+  },
+  {
+   "id": "E32",
+   "kind": "dropped_zero",
+   "split": "heldout",
+   "field": "loan_amount",
+   "meant": "300000",
+   "heard": "30000",
+   "outcome": "silent"
+  },
+  {
+   "id": "E33",
+   "kind": "dropped_zero",
+   "split": "dev",
+   "field": "loan_amount",
+   "meant": "1,50,000 chahiye",
+   "heard": "15,000 chahiye",
+   "outcome": "silent"
+  },
+  {
+   "id": "E34",
+   "kind": "dropped_zero",
+   "split": "heldout",
+   "field": "loan_amount",
+   "meant": "80000 rupaye",
+   "heard": "8000 rupaye",
+   "outcome": "silent"
+  },
+  {
+   "id": "E35",
+   "kind": "dropped_zero",
+   "split": "dev",
+   "field": "monthly_income",
+   "meant": "25000",
+   "heard": "2500",
+   "outcome": "silent"
+  },
+  {
+   "id": "E36",
+   "kind": "dropped_zero",
+   "split": "heldout",
+   "field": "monthly_income",
+   "meant": "meri salary 40000 hai",
+   "heard": "meri salary 4000 hai",
+   "outcome": "silent"
+  },
+  {
+   "id": "E37",
+   "kind": "dropped_zero",
+   "split": "dev",
+   "field": "monthly_income",
+   "meant": "18000",
+   "heard": "1800",
+   "outcome": "silent"
+  },
+  {
+   "id": "E38",
+   "kind": "dropped_zero",
+   "split": "heldout",
+   "field": "other_loans_emi",
+   "meant": "4000",
+   "heard": "400",
+   "outcome": "silent"
+  },
+  {
+   "id": "E39",
+   "kind": "dropped_zero",
+   "split": "dev",
+   "field": "other_loans_emi",
+   "meant": "EMI 2500 hai",
+   "heard": "EMI 250 hai",
+   "outcome": "silent"
+  },
+  {
+   "id": "E40",
+   "kind": "dropped_zero",
+   "split": "heldout",
+   "field": "other_loans_outstanding",
+   "meant": "120000",
+   "heard": "12000",
+   "outcome": "silent"
+  },
+  {
+   "id": "E41",
+   "kind": "split_number",
+   "split": "dev",
+   "field": "loan_amount",
+   "meant": "1,50,000",
+   "heard": "1 50,000",
+   "outcome": "silent"
+  },
+  {
+   "id": "E42",
+   "kind": "split_number",
+   "split": "heldout",
+   "field": "loan_amount",
+   "meant": "2,50,000 chahiye",
+   "heard": "2 50 000 chahiye",
+   "outcome": "caught"
+  },
+  {
+   "id": "E43",
+   "kind": "split_number",
+   "split": "dev",
+   "field": "loan_amount",
+   "meant": "dedh lakh",
+   "heard": "1 lakh 50",
+   "outcome": "silent"
+  },
+  {
+   "id": "E44",
+   "kind": "split_number",
+   "split": "heldout",
+   "field": "loan_amount",
+   "meant": "3,20,000",
+   "heard": "3 20,000",
+   "outcome": "silent"
+  },
+  {
+   "id": "E45",
+   "kind": "split_number",
+   "split": "dev",
+   "field": "monthly_income",
+   "meant": "25,000",
+   "heard": "25 000",
+   "outcome": "caught"
+  },
+  {
+   "id": "E46",
+   "kind": "split_number",
+   "split": "heldout",
+   "field": "monthly_income",
+   "meant": "32,500 kamata hoon",
+   "heard": "32 500 kamata hoon",
+   "outcome": "caught"
+  },
+  {
+   "id": "E47",
+   "kind": "split_number",
+   "split": "dev",
+   "field": "monthly_income",
+   "meant": "one lakh twenty thousand",
+   "heard": "one lakh 20 thousand",
+   "outcome": "recovered"
+  },
+  {
+   "id": "E48",
+   "kind": "split_number",
+   "split": "heldout",
+   "field": "other_loans_emi",
+   "meant": "4,500",
+   "heard": "4 500",
+   "outcome": "caught"
+  },
+  {
+   "id": "E49",
+   "kind": "split_number",
+   "split": "dev",
+   "field": "other_loans_emi",
+   "meant": "saadhe teen hazaar",
+   "heard": "3 hazaar 500",
+   "outcome": "recovered"
+  },
+  {
+   "id": "E50",
+   "kind": "split_number",
+   "split": "heldout",
+   "field": "other_loans_outstanding",
+   "meant": "1,20,000 baaki",
+   "heard": "1 20 000 baaki",
+   "outcome": "caught"
+  },
+  {
+   "id": "C01",
+   "kind": "control",
+   "split": "dev",
+   "field": "loan_amount",
+   "meant": "2 lakh",
+   "heard": "2 lakh",
+   "outcome": "clean"
+  },
+  {
+   "id": "C02",
+   "kind": "control",
+   "split": "heldout",
+   "field": "loan_amount",
+   "meant": "mujhe 50 hazaar chahiye",
+   "heard": "mujhe 50 hazaar chahiye",
+   "outcome": "clean"
+  },
+  {
+   "id": "C03",
+   "kind": "control",
+   "split": "dev",
+   "field": "loan_amount",
+   "meant": "1,50,000",
+   "heard": "1,50,000",
+   "outcome": "clean"
+  },
+  {
+   "id": "C04",
+   "kind": "control",
+   "split": "heldout",
+   "field": "loan_amount",
+   "meant": "dedh lakh",
+   "heard": "dedh lakh",
+   "outcome": "clean"
+  },
+  {
+   "id": "C05",
+   "kind": "control",
+   "split": "dev",
+   "field": "loan_amount",
+   "meant": "I need 3 lakh",
+   "heard": "I need 3 lakh",
+   "outcome": "clean"
+  },
+  {
+   "id": "C06",
+   "kind": "control",
+   "split": "heldout",
+   "field": "loan_amount",
+   "meant": "80000 rupaye",
+   "heard": "80000 rupaye",
+   "outcome": "clean"
+  },
+  {
+   "id": "C07",
+   "kind": "control",
+   "split": "dev",
+   "field": "loan_amount",
+   "meant": "paanch lakh",
+   "heard": "paanch lakh",
+   "outcome": "clean"
+  },
+  {
+   "id": "C08",
+   "kind": "control",
+   "split": "heldout",
+   "field": "loan_amount",
+   "meant": "75 thousand",
+   "heard": "75 thousand",
+   "outcome": "clean"
+  },
+  {
+   "id": "C09",
+   "kind": "control",
+   "split": "dev",
+   "field": "monthly_income",
+   "meant": "30 hazaar",
+   "heard": "30 hazaar",
+   "outcome": "clean"
+  },
+  {
+   "id": "C10",
+   "kind": "control",
+   "split": "heldout",
+   "field": "monthly_income",
+   "meant": "25000",
+   "heard": "25000",
+   "outcome": "clean"
+  },
+  {
+   "id": "C11",
+   "kind": "control",
+   "split": "dev",
+   "field": "monthly_income",
+   "meant": "bees hazaar kamata hoon",
+   "heard": "bees hazaar kamata hoon",
+   "outcome": "clean"
+  },
+  {
+   "id": "C12",
+   "kind": "control",
+   "split": "heldout",
+   "field": "monthly_income",
+   "meant": "my salary is 45,000",
+   "heard": "my salary is 45,000",
+   "outcome": "clean"
+  },
+  {
+   "id": "C13",
+   "kind": "control",
+   "split": "dev",
+   "field": "monthly_income",
+   "meant": "forty thousand",
+   "heard": "forty thousand",
+   "outcome": "false_flag"
+  },
+  {
+   "id": "C14",
+   "kind": "control",
+   "split": "heldout",
+   "field": "monthly_income",
+   "meant": "pachaas hazaar",
+   "heard": "pachaas hazaar",
+   "outcome": "clean"
+  },
+  {
+   "id": "C15",
+   "kind": "control",
+   "split": "dev",
+   "field": "monthly_income",
+   "meant": "pandrah hazaar",
+   "heard": "pandrah hazaar",
+   "outcome": "clean"
+  },
+  {
+   "id": "C16",
+   "kind": "control",
+   "split": "heldout",
+   "field": "monthly_income",
+   "meant": "18 hazaar mahina",
+   "heard": "18 hazaar mahina",
+   "outcome": "clean"
+  },
+  {
+   "id": "C17",
+   "kind": "control",
+   "split": "dev",
+   "field": "other_loans_emi",
+   "meant": "3000",
+   "heard": "3000",
+   "outcome": "clean"
+  },
+  {
+   "id": "C18",
+   "kind": "control",
+   "split": "heldout",
+   "field": "other_loans_emi",
+   "meant": "paanch hazaar",
+   "heard": "paanch hazaar",
+   "outcome": "clean"
+  },
+  {
+   "id": "C19",
+   "kind": "control",
+   "split": "dev",
+   "field": "other_loans_emi",
+   "meant": "EMI 4,500 hai",
+   "heard": "EMI 4,500 hai",
+   "outcome": "clean"
+  },
+  {
+   "id": "C20",
+   "kind": "control",
+   "split": "heldout",
+   "field": "other_loans_emi",
+   "meant": "2 hazaar ki kist",
+   "heard": "2 hazaar ki kist",
+   "outcome": "clean"
+  },
+  {
+   "id": "C21",
+   "kind": "control",
+   "split": "dev",
+   "field": "other_loans_outstanding",
+   "meant": "1 lakh baaki hai",
+   "heard": "1 lakh baaki hai",
+   "outcome": "clean"
+  },
+  {
+   "id": "C22",
+   "kind": "control",
+   "split": "heldout",
+   "field": "other_loans_outstanding",
+   "meant": "40 hazaar",
+   "heard": "40 hazaar",
+   "outcome": "clean"
+  },
+  {
+   "id": "C23",
+   "kind": "control",
+   "split": "dev",
+   "field": "other_loans_outstanding",
+   "meant": "2,50,000",
+   "heard": "2,50,000",
+   "outcome": "clean"
+  },
+  {
+   "id": "C24",
+   "kind": "control",
+   "split": "heldout",
+   "field": "tenure_months",
+   "meant": "2 saal",
+   "heard": "2 saal",
+   "outcome": "clean"
+  },
+  {
+   "id": "C25",
+   "kind": "control",
+   "split": "dev",
+   "field": "tenure_months",
+   "meant": "18 mahine",
+   "heard": "18 mahine",
+   "outcome": "clean"
+  },
+  {
+   "id": "C26",
+   "kind": "control",
+   "split": "heldout",
+   "field": "tenure_months",
+   "meant": "three years",
+   "heard": "three years",
+   "outcome": "clean"
+  },
+  {
+   "id": "C27",
+   "kind": "control",
+   "split": "dev",
+   "field": "tenure_months",
+   "meant": "12 months",
+   "heard": "12 months",
+   "outcome": "clean"
+  },
+  {
+   "id": "C28",
+   "kind": "control",
+   "split": "heldout",
+   "field": "age",
+   "meant": "32 saal",
+   "heard": "32 saal",
+   "outcome": "clean"
+  },
+  {
+   "id": "C29",
+   "kind": "control",
+   "split": "dev",
+   "field": "age",
+   "meant": "45",
+   "heard": "45",
+   "outcome": "clean"
+  },
+  {
+   "id": "C30",
+   "kind": "control",
+   "split": "heldout",
+   "field": "age",
+   "meant": "twenty eight",
+   "heard": "twenty eight",
+   "outcome": "clean"
+  }
+ ]
+}

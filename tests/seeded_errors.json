@@ -1,0 +1,1027 @@
+{
+ "about": "Speech-to-text style mistakes seeded into answers, with clean controls. For each case the caller MEANT one thing and Saathi HEARD another (for a control they are the same). Scored by src/bench_seeded_errors.py: was the wrong value flagged (read back, asked about, refused) instead of being stored silently, and how often is a clean answer flagged. The cases are hand-written, not recordings: they model the mistakes, they do not measure how often a real STT makes them.",
+ "split": "Half of each kind is 'dev' and half 'heldout', alternating in the order written. The held-out half is never used to tune the parser or the checks: any change is judged on dev, then reported on both. Fixing a held-out miss makes it a dev case, and a fresh held-out case must replace it.",
+ "kinds": {
+  "teen_ty": "fourteen / forty",
+  "hindi_soundalike": "pandrah / pachaas, saat / saath",
+  "lakh_hazaar": "lakh heard as hazaar or the reverse",
+  "dropped_zero": "a zero missing from a figure",
+  "split_number": "one figure heard in pieces",
+  "control": "a clean answer"
+ },
+ "cases": [
+  {
+   "id": "E01",
+   "kind": "teen_ty",
+   "split": "dev",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "fourteen thousand",
+   "meant_value": 14000,
+   "heard": "forty thousand"
+  },
+  {
+   "id": "E02",
+   "kind": "teen_ty",
+   "split": "heldout",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "fifteen thousand rupees",
+   "meant_value": 15000,
+   "heard": "fifty thousand rupees"
+  },
+  {
+   "id": "E03",
+   "kind": "teen_ty",
+   "split": "dev",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "I earn sixteen thousand",
+   "meant_value": 16000,
+   "heard": "I earn sixty thousand"
+  },
+  {
+   "id": "E04",
+   "kind": "teen_ty",
+   "split": "heldout",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "about eighty thousand",
+   "meant_value": 80000,
+   "heard": "about eighteen thousand"
+  },
+  {
+   "id": "E05",
+   "kind": "teen_ty",
+   "split": "dev",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "seventy thousand",
+   "meant_value": 70000,
+   "heard": "seventeen thousand"
+  },
+  {
+   "id": "E06",
+   "kind": "teen_ty",
+   "split": "heldout",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "I need ninety thousand",
+   "meant_value": 90000,
+   "heard": "I need nineteen thousand"
+  },
+  {
+   "id": "E07",
+   "kind": "teen_ty",
+   "split": "dev",
+   "field": "other_loans_emi",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 1
+   },
+   "meant": "thirteen thousand",
+   "meant_value": 13000,
+   "heard": "thirty thousand"
+  },
+  {
+   "id": "E08",
+   "kind": "teen_ty",
+   "split": "heldout",
+   "field": "tenure_months",
+   "context": {
+    "loan_amount": 100000
+   },
+   "meant": "eighteen months",
+   "meant_value": 18,
+   "heard": "eighty months"
+  },
+  {
+   "id": "E09",
+   "kind": "teen_ty",
+   "split": "dev",
+   "field": "tenure_months",
+   "context": {
+    "loan_amount": 100000
+   },
+   "meant": "thirty months",
+   "meant_value": 30,
+   "heard": "thirteen months"
+  },
+  {
+   "id": "E10",
+   "kind": "teen_ty",
+   "split": "heldout",
+   "field": "age",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 0
+   },
+   "meant": "nineteen",
+   "meant_value": 19,
+   "heard": "ninety"
+  },
+  {
+   "id": "E11",
+   "kind": "hindi_soundalike",
+   "split": "dev",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "pandrah hazaar",
+   "meant_value": 15000,
+   "heard": "pachaas hazaar"
+  },
+  {
+   "id": "E12",
+   "kind": "hindi_soundalike",
+   "split": "heldout",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "pachaas hazaar kamata hoon",
+   "meant_value": 50000,
+   "heard": "pandrah hazaar kamata hoon"
+  },
+  {
+   "id": "E13",
+   "kind": "hindi_soundalike",
+   "split": "dev",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "pachees hazaar",
+   "meant_value": 25000,
+   "heard": "pachaas hazaar"
+  },
+  {
+   "id": "E14",
+   "kind": "hindi_soundalike",
+   "split": "heldout",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "pachaas hazaar chahiye",
+   "meant_value": 50000,
+   "heard": "pachees hazaar chahiye"
+  },
+  {
+   "id": "E15",
+   "kind": "hindi_soundalike",
+   "split": "dev",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "saath hazaar",
+   "meant_value": 60000,
+   "heard": "saat hazaar"
+  },
+  {
+   "id": "E16",
+   "kind": "hindi_soundalike",
+   "split": "heldout",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "teen lakh",
+   "meant_value": 300000,
+   "heard": "tees lakh"
+  },
+  {
+   "id": "E17",
+   "kind": "hindi_soundalike",
+   "split": "dev",
+   "field": "other_loans_emi",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 1
+   },
+   "meant": "saat hazaar",
+   "meant_value": 7000,
+   "heard": "saath hazaar"
+  },
+  {
+   "id": "E18",
+   "kind": "hindi_soundalike",
+   "split": "heldout",
+   "field": "other_loans_emi",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 1
+   },
+   "meant": "pandrah sau",
+   "meant_value": 1500,
+   "heard": "pachaas sau"
+  },
+  {
+   "id": "E19",
+   "kind": "hindi_soundalike",
+   "split": "dev",
+   "field": "tenure_months",
+   "context": {
+    "loan_amount": 100000
+   },
+   "meant": "pandrah mahine",
+   "meant_value": 15,
+   "heard": "pachaas mahine"
+  },
+  {
+   "id": "E20",
+   "kind": "hindi_soundalike",
+   "split": "heldout",
+   "field": "age",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 0
+   },
+   "meant": "pachees saal",
+   "meant_value": 25,
+   "heard": "pachaas saal"
+  },
+  {
+   "id": "E21",
+   "kind": "lakh_hazaar",
+   "split": "dev",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "3 lakh",
+   "meant_value": 300000,
+   "heard": "3 hazaar"
+  },
+  {
+   "id": "E22",
+   "kind": "lakh_hazaar",
+   "split": "heldout",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "do lakh chahiye",
+   "meant_value": 200000,
+   "heard": "do hazaar chahiye"
+  },
+  {
+   "id": "E23",
+   "kind": "lakh_hazaar",
+   "split": "dev",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "50 hazaar",
+   "meant_value": 50000,
+   "heard": "50 lakh"
+  },
+  {
+   "id": "E24",
+   "kind": "lakh_hazaar",
+   "split": "heldout",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "5 lakh ka loan",
+   "meant_value": 500000,
+   "heard": "5 hazaar ka loan"
+  },
+  {
+   "id": "E25",
+   "kind": "lakh_hazaar",
+   "split": "dev",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "30 hazaar",
+   "meant_value": 30000,
+   "heard": "30 lakh"
+  },
+  {
+   "id": "E26",
+   "kind": "lakh_hazaar",
+   "split": "heldout",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "bees hazaar kamata hoon",
+   "meant_value": 20000,
+   "heard": "bees lakh kamata hoon"
+  },
+  {
+   "id": "E27",
+   "kind": "lakh_hazaar",
+   "split": "dev",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "1 lakh",
+   "meant_value": 100000,
+   "heard": "1 hazaar"
+  },
+  {
+   "id": "E28",
+   "kind": "lakh_hazaar",
+   "split": "heldout",
+   "field": "other_loans_emi",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 1
+   },
+   "meant": "5 hazaar",
+   "meant_value": 5000,
+   "heard": "5 lakh"
+  },
+  {
+   "id": "E29",
+   "kind": "lakh_hazaar",
+   "split": "dev",
+   "field": "other_loans_outstanding",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 1,
+    "other_loans_emi": 4000
+   },
+   "meant": "2 lakh baaki hai",
+   "meant_value": 200000,
+   "heard": "2 hazaar baaki hai"
+  },
+  {
+   "id": "E30",
+   "kind": "lakh_hazaar",
+   "split": "heldout",
+   "field": "other_loans_outstanding",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 1,
+    "other_loans_emi": 4000
+   },
+   "meant": "80 hazaar",
+   "meant_value": 80000,
+   "heard": "80 lakh"
+  },
+  {
+   "id": "E31",
+   "kind": "dropped_zero",
+   "split": "dev",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "50000",
+   "meant_value": 50000,
+   "heard": "5000"
+  },
+  {
+   "id": "E32",
+   "kind": "dropped_zero",
+   "split": "heldout",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "300000",
+   "meant_value": 300000,
+   "heard": "30000"
+  },
+  {
+   "id": "E33",
+   "kind": "dropped_zero",
+   "split": "dev",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "1,50,000 chahiye",
+   "meant_value": 150000,
+   "heard": "15,000 chahiye"
+  },
+  {
+   "id": "E34",
+   "kind": "dropped_zero",
+   "split": "heldout",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "80000 rupaye",
+   "meant_value": 80000,
+   "heard": "8000 rupaye"
+  },
+  {
+   "id": "E35",
+   "kind": "dropped_zero",
+   "split": "dev",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "25000",
+   "meant_value": 25000,
+   "heard": "2500"
+  },
+  {
+   "id": "E36",
+   "kind": "dropped_zero",
+   "split": "heldout",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "meri salary 40000 hai",
+   "meant_value": 40000,
+   "heard": "meri salary 4000 hai"
+  },
+  {
+   "id": "E37",
+   "kind": "dropped_zero",
+   "split": "dev",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "18000",
+   "meant_value": 18000,
+   "heard": "1800"
+  },
+  {
+   "id": "E38",
+   "kind": "dropped_zero",
+   "split": "heldout",
+   "field": "other_loans_emi",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 1
+   },
+   "meant": "4000",
+   "meant_value": 4000,
+   "heard": "400"
+  },
+  {
+   "id": "E39",
+   "kind": "dropped_zero",
+   "split": "dev",
+   "field": "other_loans_emi",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 1
+   },
+   "meant": "EMI 2500 hai",
+   "meant_value": 2500,
+   "heard": "EMI 250 hai"
+  },
+  {
+   "id": "E40",
+   "kind": "dropped_zero",
+   "split": "heldout",
+   "field": "other_loans_outstanding",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 1,
+    "other_loans_emi": 4000
+   },
+   "meant": "120000",
+   "meant_value": 120000,
+   "heard": "12000"
+  },
+  {
+   "id": "E41",
+   "kind": "split_number",
+   "split": "dev",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "1,50,000",
+   "meant_value": 150000,
+   "heard": "1 50,000"
+  },
+  {
+   "id": "E42",
+   "kind": "split_number",
+   "split": "heldout",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "2,50,000 chahiye",
+   "meant_value": 250000,
+   "heard": "2 50 000 chahiye"
+  },
+  {
+   "id": "E43",
+   "kind": "split_number",
+   "split": "dev",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "dedh lakh",
+   "meant_value": 150000,
+   "heard": "1 lakh 50"
+  },
+  {
+   "id": "E44",
+   "kind": "split_number",
+   "split": "heldout",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "3,20,000",
+   "meant_value": 320000,
+   "heard": "3 20,000"
+  },
+  {
+   "id": "E45",
+   "kind": "split_number",
+   "split": "dev",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "25,000",
+   "meant_value": 25000,
+   "heard": "25 000"
+  },
+  {
+   "id": "E46",
+   "kind": "split_number",
+   "split": "heldout",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "32,500 kamata hoon",
+   "meant_value": 32500,
+   "heard": "32 500 kamata hoon"
+  },
+  {
+   "id": "E47",
+   "kind": "split_number",
+   "split": "dev",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "one lakh twenty thousand",
+   "meant_value": 120000,
+   "heard": "one lakh 20 thousand"
+  },
+  {
+   "id": "E48",
+   "kind": "split_number",
+   "split": "heldout",
+   "field": "other_loans_emi",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 1
+   },
+   "meant": "4,500",
+   "meant_value": 4500,
+   "heard": "4 500"
+  },
+  {
+   "id": "E49",
+   "kind": "split_number",
+   "split": "dev",
+   "field": "other_loans_emi",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 1
+   },
+   "meant": "saadhe teen hazaar",
+   "meant_value": 3500,
+   "heard": "3 hazaar 500"
+  },
+  {
+   "id": "E50",
+   "kind": "split_number",
+   "split": "heldout",
+   "field": "other_loans_outstanding",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 1,
+    "other_loans_emi": 4000
+   },
+   "meant": "1,20,000 baaki",
+   "meant_value": 120000,
+   "heard": "1 20 000 baaki"
+  },
+  {
+   "id": "C01",
+   "kind": "control",
+   "split": "dev",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "2 lakh",
+   "meant_value": 200000,
+   "heard": "2 lakh"
+  },
+  {
+   "id": "C02",
+   "kind": "control",
+   "split": "heldout",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "mujhe 50 hazaar chahiye",
+   "meant_value": 50000,
+   "heard": "mujhe 50 hazaar chahiye"
+  },
+  {
+   "id": "C03",
+   "kind": "control",
+   "split": "dev",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "1,50,000",
+   "meant_value": 150000,
+   "heard": "1,50,000"
+  },
+  {
+   "id": "C04",
+   "kind": "control",
+   "split": "heldout",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "dedh lakh",
+   "meant_value": 150000,
+   "heard": "dedh lakh"
+  },
+  {
+   "id": "C05",
+   "kind": "control",
+   "split": "dev",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "I need 3 lakh",
+   "meant_value": 300000,
+   "heard": "I need 3 lakh"
+  },
+  {
+   "id": "C06",
+   "kind": "control",
+   "split": "heldout",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "80000 rupaye",
+   "meant_value": 80000,
+   "heard": "80000 rupaye"
+  },
+  {
+   "id": "C07",
+   "kind": "control",
+   "split": "dev",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "paanch lakh",
+   "meant_value": 500000,
+   "heard": "paanch lakh"
+  },
+  {
+   "id": "C08",
+   "kind": "control",
+   "split": "heldout",
+   "field": "loan_amount",
+   "context": {},
+   "meant": "75 thousand",
+   "meant_value": 75000,
+   "heard": "75 thousand"
+  },
+  {
+   "id": "C09",
+   "kind": "control",
+   "split": "dev",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "30 hazaar",
+   "meant_value": 30000,
+   "heard": "30 hazaar"
+  },
+  {
+   "id": "C10",
+   "kind": "control",
+   "split": "heldout",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "25000",
+   "meant_value": 25000,
+   "heard": "25000"
+  },
+  {
+   "id": "C11",
+   "kind": "control",
+   "split": "dev",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "bees hazaar kamata hoon",
+   "meant_value": 20000,
+   "heard": "bees hazaar kamata hoon"
+  },
+  {
+   "id": "C12",
+   "kind": "control",
+   "split": "heldout",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "my salary is 45,000",
+   "meant_value": 45000,
+   "heard": "my salary is 45,000"
+  },
+  {
+   "id": "C13",
+   "kind": "control",
+   "split": "dev",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "forty thousand",
+   "meant_value": 40000,
+   "heard": "forty thousand"
+  },
+  {
+   "id": "C14",
+   "kind": "control",
+   "split": "heldout",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "pachaas hazaar",
+   "meant_value": 50000,
+   "heard": "pachaas hazaar"
+  },
+  {
+   "id": "C15",
+   "kind": "control",
+   "split": "dev",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "pandrah hazaar",
+   "meant_value": 15000,
+   "heard": "pandrah hazaar"
+  },
+  {
+   "id": "C16",
+   "kind": "control",
+   "split": "heldout",
+   "field": "monthly_income",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24
+   },
+   "meant": "18 hazaar mahina",
+   "meant_value": 18000,
+   "heard": "18 hazaar mahina"
+  },
+  {
+   "id": "C17",
+   "kind": "control",
+   "split": "dev",
+   "field": "other_loans_emi",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 1
+   },
+   "meant": "3000",
+   "meant_value": 3000,
+   "heard": "3000"
+  },
+  {
+   "id": "C18",
+   "kind": "control",
+   "split": "heldout",
+   "field": "other_loans_emi",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 1
+   },
+   "meant": "paanch hazaar",
+   "meant_value": 5000,
+   "heard": "paanch hazaar"
+  },
+  {
+   "id": "C19",
+   "kind": "control",
+   "split": "dev",
+   "field": "other_loans_emi",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 1
+   },
+   "meant": "EMI 4,500 hai",
+   "meant_value": 4500,
+   "heard": "EMI 4,500 hai"
+  },
+  {
+   "id": "C20",
+   "kind": "control",
+   "split": "heldout",
+   "field": "other_loans_emi",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 1
+   },
+   "meant": "2 hazaar ki kist",
+   "meant_value": 2000,
+   "heard": "2 hazaar ki kist"
+  },
+  {
+   "id": "C21",
+   "kind": "control",
+   "split": "dev",
+   "field": "other_loans_outstanding",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 1,
+    "other_loans_emi": 4000
+   },
+   "meant": "1 lakh baaki hai",
+   "meant_value": 100000,
+   "heard": "1 lakh baaki hai"
+  },
+  {
+   "id": "C22",
+   "kind": "control",
+   "split": "heldout",
+   "field": "other_loans_outstanding",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 1,
+    "other_loans_emi": 4000
+   },
+   "meant": "40 hazaar",
+   "meant_value": 40000,
+   "heard": "40 hazaar"
+  },
+  {
+   "id": "C23",
+   "kind": "control",
+   "split": "dev",
+   "field": "other_loans_outstanding",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 1,
+    "other_loans_emi": 4000
+   },
+   "meant": "2,50,000",
+   "meant_value": 250000,
+   "heard": "2,50,000"
+  },
+  {
+   "id": "C24",
+   "kind": "control",
+   "split": "heldout",
+   "field": "tenure_months",
+   "context": {
+    "loan_amount": 100000
+   },
+   "meant": "2 saal",
+   "meant_value": 24,
+   "heard": "2 saal"
+  },
+  {
+   "id": "C25",
+   "kind": "control",
+   "split": "dev",
+   "field": "tenure_months",
+   "context": {
+    "loan_amount": 100000
+   },
+   "meant": "18 mahine",
+   "meant_value": 18,
+   "heard": "18 mahine"
+  },
+  {
+   "id": "C26",
+   "kind": "control",
+   "split": "heldout",
+   "field": "tenure_months",
+   "context": {
+    "loan_amount": 100000
+   },
+   "meant": "three years",
+   "meant_value": 36,
+   "heard": "three years"
+  },
+  {
+   "id": "C27",
+   "kind": "control",
+   "split": "dev",
+   "field": "tenure_months",
+   "context": {
+    "loan_amount": 100000
+   },
+   "meant": "12 months",
+   "meant_value": 12,
+   "heard": "12 months"
+  },
+  {
+   "id": "C28",
+   "kind": "control",
+   "split": "heldout",
+   "field": "age",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 0
+   },
+   "meant": "32 saal",
+   "meant_value": 32,
+   "heard": "32 saal"
+  },
+  {
+   "id": "C29",
+   "kind": "control",
+   "split": "dev",
+   "field": "age",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 0
+   },
+   "meant": "45",
+   "meant_value": 45,
+   "heard": "45"
+  },
+  {
+   "id": "C30",
+   "kind": "control",
+   "split": "heldout",
+   "field": "age",
+   "context": {
+    "loan_amount": 100000,
+    "tenure_months": 24,
+    "monthly_income": 30000,
+    "other_loans_count": 0
+   },
+   "meant": "twenty eight",
+   "meant_value": 28,
+   "heard": "twenty eight"
+  }
+ ]
+}
