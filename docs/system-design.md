@@ -136,7 +136,7 @@ sequenceDiagram
 
 If no LLM answers within the deadline, the parser carries the turn alone: the call never depends on an LLM.
 Measured on a scripted 13-turn call (`reports/latency_benchmark.json`): caller stops → first audio of the reply,
-median 2.17 s with Groq.
+median 2.96 s with Groq.
 
 ## 4. The call's state machine
 
@@ -302,5 +302,5 @@ Groq and Gemini keys, `DATABASE_URL`) are set in Render, never committed. See [`
 
 `python -m pytest` runs 35+ suites: unit tests in `tests/` and end-to-end scripts in `tests/suites/` (each starts
 its own server). The dashboard has `npm test`, `lint`, `typecheck` and `build`. `src/evaluation.py run` records
-every suite for the Evaluation Lab. Benchmarks: `src/bench_extraction.py` (dev 64/64, held-out 51/54),
+every suite for the Evaluation Lab. Benchmarks: `src/bench_extraction.py` (dev 64/64, held-out 50/54),
 `src/bench_latency.py`, `src/bench_stall.py`, `src/bench_call_length.py`.

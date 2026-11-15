@@ -82,11 +82,11 @@ file changes the decision; a bad file stops start-up).
 **Decision.** Groq first, then Gemini, then the deterministic Hindi/English parser, under one 3-second
 deadline per use, one retry on invalid JSON, a response cache, and at most one LLM call per turn
 (`src/llm/`, `converse._llm`). The provider is recorded for every turn (`llm_trail`).
-**Why.** The parser alone scores 64/64 on the dev set and 51/54 on the held-out set, so the call never
+**Why.** The parser alone scores 64/64 on the dev set and 50/54 on the held-out set, so the call never
 depends on an LLM being up. A hung provider now costs a turn 3.0 s instead of 8.0 s
 (`reports/stall_benchmark.json`). Groq's free tier allows 8,000 tokens a minute per model, a few extraction
 turns, so two Groq models are configured (`GROQ_MODEL`), each with its own limit.
-**Measured.** Caller stops → first audio of the reply: median 2.17 s with Groq vs 3.09 s with Gemini
+**Measured.** Caller stops → first audio of the reply: median 2.96 s with Groq vs 3.09 s with Gemini
 (`reports/latency_benchmark.json`, scripted 13-turn call on one machine).
 
 ### 12. Personal identifiers never reach an LLM
@@ -179,7 +179,7 @@ is run there. **Enforced.** `tests/test_tts_cache.py`.
 ### 19. Dev and held-out extraction sets are reported apart
 The 64 dev cases (`tests/extraction_cases.json`) are the ones the parser was fixed against, so 64/64 there
 says little. 54 held-out cases (`tests/extraction_heldout.json`) were written and committed (0cbb4d8) after
-the parser was frozen and before any run, and are never used to tune it: first run 51/54
+the parser was frozen and before any run, and are never used to tune it: first run 51/54, and 50/54 since the sound-alike read-back (decision 25) made one more case a read-back
 (`reports/extraction_benchmark_heldout.json`). Fixing a held-out miss makes it a dev case; a fresh held-out
 set is then needed.
 

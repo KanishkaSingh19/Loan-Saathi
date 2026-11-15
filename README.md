@@ -115,17 +115,25 @@ Every figure comes from a file a script wrote. The dashboard's **Evaluation Lab*
 
 | Test | Result | What it means |
 |---|---|---|
-| Held-out extraction | **51/54** | Understanding of spoken answers on an unseen set, written and frozen before the first run |
+| Held-out extraction | **50/54** | Understanding of spoken answers on an unseen set, written and frozen before the first run. One of the misses is by design: "pandrah hazar" is now read back first (it sounds like "pachaas") |
 | Development extraction | 64/64 | After fixing the parser bugs this set found (first run: 59/64); **not** an independent figure |
-| Voice first-audio latency | **2.17 s median / 3.36 s P90** | Caller stops speaking → reply audio starts; 13 scripted Hinglish turns on one machine |
+| Voice first-audio latency | **2.96 s median / 3.46 s P90** | Caller stops speaking → reply audio starts; 13 scripted Hinglish turns on one machine |
 | Debt monotonicity | **0/1,680 failures** | The final model and rules passed the synthetic debt checks (was 520/1,680) |
 | LLM outage | 3.0 s, not 8.0 s | How long a turn waits before deterministic logic takes over (simulated outage) |
 | Shorter call | same outcome for 215/215 | Skipping questions that can't change the result never changed a decision (synthetic applicants) |
+| Seeded speech-to-text errors | **21/25 caught** (held-out) | Mistakes like "forty" for "fourteen" or a dropped zero are read back or refused, not stored silently. 9/25 before the checks; clean answers questioned 1/15. Hand-written cases, not recordings |
+| Fixed lines from audio clips | 769 ms → 9 ms | Reply → first audio when a line is played from a pre-generated clip (10 of 13 replies; no LLM in this run, one run each) |
 | Safety suites | Tested | Confirmation, ambiguity, contradictions, failures, no approval claims, no LLM decisions |
 
 Caveats, kept on purpose:
 
 - The latency figure uses a synthetic caller voice on one machine. A real phone line will be slower.
+- It is one run, and runs differ: the previous run of the same script measured 2.17 s median and
+  this one 2.96 s, with the speech and language services each slower on the day. Treat it as
+  "about two to three seconds", not a precise figure.
+- The seeded speech-to-text errors are hand-written, not recordings: they show which mistakes are caught, not how
+  often a speech service makes them. The checks that catch them also question some clean answers (a number like
+  "pachaas hazaar" is read back once).
 - The extraction sets are hand-written by the developers, not real caller transcripts.
 - "Synthetic" means generated test profiles, **not** real borrower outcomes.
 
@@ -134,6 +142,14 @@ Caveats, kept on purpose:
 - Accuracy on real Indian borrowers
 - Outcomes with real first-time borrowers
 - Real-world lending performance
+- How long a real call takes in minutes (only the number of turns is measured)
+- The audio-clip speed-up when an LLM phrases the questions (its wording rarely matches a fixed line), and on the
+  live site, where the clips are not deployed
+- WhatsApp delivery of a result to a real phone (tested with a fake WhatsApp; an unprompted message also needs a
+  Meta-approved template this project does not have)
+- Whether the speech service reports a confidence score for "review before sending" to use (the number check
+  works without it)
+- Whether callers use, or are helped by, the review bar, the example call and the starter chips
 
 No labelled Indian outcome data is available to us, so we do not claim any of these.
 

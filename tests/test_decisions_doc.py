@@ -24,7 +24,8 @@ def test_every_path_named_exists():
 def test_quoted_figures_match_their_reports():
     dev, held = report("extraction_benchmark.json"), report("extraction_benchmark_heldout.json")
     assert f"{dev['correct']}/{dev['cases']} on the dev set" in DOC
-    assert f"first run {held['correct']}/{held['cases']}" in DOC
+    # The first run (51/54) is history and stays in the doc; the current figure must be the report's.
+    assert "first run 51/54" in DOC and f"and {held['correct']}/{held['cases']} since" in DOC
     length = report("call_length.json")["summary"]
     r = length["random"]
     assert f"{r['full_turns_mean']} → {r['short_turns_mean']} on {r['applicants']} seeded random" in DOC

@@ -1,147 +1,160 @@
 {
- "ts": 1794501106.4733636,
+ "ts": 1794729373.2552853,
  "python": "3.12.10",
  "turns": 13,
  "method": "Scripted Hinglish caller voiced by Gnani TTS, streamed in real time to /ws/stt; client on the same machine as the server; Gnani over the public internet. Measures the server pipeline, not a phone line or a real caller.",
  "summary": {
   "speech_end_to_transcript_ms": {
-   "median": 722,
-   "p90": 880,
+   "median": 872,
+   "p90": 1072,
    "n": 13
   },
   "transcript_to_reply_ms": {
-   "median": 814,
-   "p90": 2035,
+   "median": 1073,
+   "p90": 1890,
    "n": 13
   },
   "reply_to_first_audio_ms": {
-   "median": 549,
-   "p90": 664,
+   "median": 804,
+   "p90": 1010,
    "n": 13
   },
   "speech_end_to_first_audio_ms": {
-   "median": 2169,
-   "p90": 3362,
+   "median": 2962,
+   "p90": 3458,
    "n": 13
   }
  },
  "rows": [
   {
-   "said": "Mujhe teen lakh rupaye ka loan chahiye.",
-   "heard": "मुझे ₹3,00,000 का लोन चाहिए।",
+   "said": "Mujhe teen lakh rupaye ka loan chahiye, dukaan ke liye.",
+   "heard": "मुझे ₹3,00,000 का लोन चाहिए, दुकान के लिए।",
    "llm": "groq",
-   "speech_end_to_transcript_ms": 880,
-   "transcript_to_reply_ms": 777,
-   "reply_to_first_audio_ms": 743,
-   "speech_end_to_first_audio_ms": 2400
+   "audio_from": "miss",
+   "speech_end_to_transcript_ms": 1072,
+   "transcript_to_reply_ms": 1161,
+   "reply_to_first_audio_ms": 826,
+   "speech_end_to_first_audio_ms": 3058
   },
   {
    "said": "Do saal mein chukaunga.",
    "heard": "2 साल में चुकाऊंगा",
    "llm": "groq",
-   "speech_end_to_transcript_ms": 759,
-   "transcript_to_reply_ms": 745,
-   "reply_to_first_audio_ms": 549,
-   "speech_end_to_first_audio_ms": 2053
+   "audio_from": "miss",
+   "speech_end_to_transcript_ms": 1027,
+   "transcript_to_reply_ms": 1020,
+   "reply_to_first_audio_ms": 1217,
+   "speech_end_to_first_audio_ms": 3263
   },
   {
    "said": "Meri salary chaalis hazaar hai.",
    "heard": "मेरी सैलरी 40,000 है।",
-   "llm": "groq",
-   "speech_end_to_transcript_ms": 673,
-   "transcript_to_reply_ms": 733,
-   "reply_to_first_audio_ms": 649,
-   "speech_end_to_first_audio_ms": 2055
+   "llm": "fallback",
+   "audio_from": "miss",
+   "speech_end_to_transcript_ms": 1257,
+   "transcript_to_reply_ms": 3068,
+   "reply_to_first_audio_ms": 925,
+   "speech_end_to_first_audio_ms": 5251
   },
   {
    "said": "Meri kirana ki dukaan hai.",
    "heard": "मेरी किराना की दुकान है।",
    "llm": "groq",
-   "speech_end_to_transcript_ms": 722,
-   "transcript_to_reply_ms": 786,
-   "reply_to_first_audio_ms": 525,
-   "speech_end_to_first_audio_ms": 2033
+   "audio_from": "miss",
+   "speech_end_to_transcript_ms": 932,
+   "transcript_to_reply_ms": 1088,
+   "reply_to_first_audio_ms": 1010,
+   "speech_end_to_first_audio_ms": 3030
   },
   {
    "said": "Das saal se.",
    "heard": "10 साल से",
    "llm": "groq",
-   "speech_end_to_transcript_ms": 784,
-   "transcript_to_reply_ms": 751,
-   "reply_to_first_audio_ms": 629,
-   "speech_end_to_first_audio_ms": 2163
+   "audio_from": "miss",
+   "speech_end_to_transcript_ms": 840,
+   "transcript_to_reply_ms": 1073,
+   "reply_to_first_audio_ms": 845,
+   "speech_end_to_first_audio_ms": 2758
   },
   {
    "said": "Ek loan chal raha hai.",
    "heard": "एक लोन चल रहा है।",
    "llm": "groq",
-   "speech_end_to_transcript_ms": 782,
-   "transcript_to_reply_ms": 2035,
-   "reply_to_first_audio_ms": 544,
-   "speech_end_to_first_audio_ms": 3362
+   "audio_from": "miss",
+   "speech_end_to_transcript_ms": 977,
+   "transcript_to_reply_ms": 1070,
+   "reply_to_first_audio_ms": 841,
+   "speech_end_to_first_audio_ms": 2889
   },
   {
    "said": "Aath hazaar mahina EMI hai.",
    "heard": "8,000 महीना ई एम आई है",
    "llm": "groq",
-   "speech_end_to_transcript_ms": 506,
-   "transcript_to_reply_ms": 772,
-   "reply_to_first_audio_ms": 664,
-   "speech_end_to_first_audio_ms": 1943
+   "audio_from": "miss",
+   "speech_end_to_transcript_ms": 880,
+   "transcript_to_reply_ms": 22,
+   "reply_to_first_audio_ms": 726,
+   "speech_end_to_first_audio_ms": 1629
   },
   {
    "said": "Dedh lakh baaki hai.",
    "heard": "डेढ़ लाख बाकी है।",
    "llm": "groq",
-   "speech_end_to_transcript_ms": 939,
-   "transcript_to_reply_ms": 2269,
-   "reply_to_first_audio_ms": 656,
-   "speech_end_to_first_audio_ms": 3864
+   "audio_from": "miss",
+   "speech_end_to_transcript_ms": 831,
+   "transcript_to_reply_ms": 1750,
+   "reply_to_first_audio_ms": 672,
+   "speech_end_to_first_audio_ms": 3253
   },
   {
    "said": "Do loan liye hain pehle.",
    "heard": "2 लोन लिए हैं पहले",
    "llm": "groq",
-   "speech_end_to_transcript_ms": 569,
-   "transcript_to_reply_ms": 1430,
-   "reply_to_first_audio_ms": 540,
-   "speech_end_to_first_audio_ms": 2539
+   "audio_from": "miss",
+   "speech_end_to_transcript_ms": 760,
+   "transcript_to_reply_ms": 1048,
+   "reply_to_first_audio_ms": 801,
+   "speech_end_to_first_audio_ms": 2609
   },
   {
    "said": "Nahi.",
    "heard": "नहीं",
    "llm": "groq",
-   "speech_end_to_transcript_ms": 492,
-   "transcript_to_reply_ms": 835,
-   "reply_to_first_audio_ms": 483,
-   "speech_end_to_first_audio_ms": 1811
+   "audio_from": "miss",
+   "speech_end_to_transcript_ms": 776,
+   "transcript_to_reply_ms": 1890,
+   "reply_to_first_audio_ms": 792,
+   "speech_end_to_first_audio_ms": 3458
   },
   {
    "said": "Nahi.",
    "heard": "नहीं",
    "llm": "groq",
-   "speech_end_to_transcript_ms": 720,
-   "transcript_to_reply_ms": 1252,
-   "reply_to_first_audio_ms": 456,
-   "speech_end_to_first_audio_ms": 2428
+   "audio_from": "miss",
+   "speech_end_to_transcript_ms": 0,
+   "transcript_to_reply_ms": 13,
+   "reply_to_first_audio_ms": 804,
+   "speech_end_to_first_audio_ms": 817
   },
   {
    "said": "Apna ghar hai.",
    "heard": "अपना घर है।",
    "llm": "groq",
-   "speech_end_to_transcript_ms": 718,
-   "transcript_to_reply_ms": 1162,
-   "reply_to_first_audio_ms": 499,
-   "speech_end_to_first_audio_ms": 2378
+   "audio_from": "miss",
+   "speech_end_to_transcript_ms": 872,
+   "transcript_to_reply_ms": 919,
+   "reply_to_first_audio_ms": 701,
+   "speech_end_to_first_audio_ms": 2492
   },
   {
    "said": "Paintees saal.",
    "heard": "35 साल",
    "llm": "groq",
-   "speech_end_to_transcript_ms": 728,
-   "transcript_to_reply_ms": 814,
-   "reply_to_first_audio_ms": 627,
-   "speech_end_to_first_audio_ms": 2169
+   "audio_from": "miss",
+   "speech_end_to_transcript_ms": 749,
+   "transcript_to_reply_ms": 1541,
+   "reply_to_first_audio_ms": 672,
+   "speech_end_to_first_audio_ms": 2962
   }
  ]
 }

@@ -74,6 +74,13 @@ def test_the_readme_figures_match_the_reports_and_its_links_exist():
     total = sum(g["applicants"] for g in length.values())
     assert all(g["same_decision"] == g["applicants"] for g in length.values()) and f"{total}/{total}" in readme
     assert f"{length['random']['full_turns_mean']} → {length['random']['short_turns_mean']}" in readme
+    seeded = json.loads((ROOT / "reports" / "seeded_errors.json").read_text(encoding="utf-8"))["splits"]["heldout"]
+    assert f"**{seeded['detected']}/{seeded['error_cases']} caught** (held-out)" in readme
+    assert f"clean answers questioned {seeded['false_flags']}/{seeded['controls']}" in readme
+    tts = json.loads((ROOT / "reports" / "tts_cache_benchmark.json").read_text(encoding="utf-8"))
+    assert (f"| {tts['before']['summary']['reply_to_first_audio_ms']['median']} ms → "
+            f"{tts['after']['summary']['reply_to_first_audio_ms']['median']} ms |") in readme
+    assert f"this one {lat['median'] / 1000:.2f} s" in readme       # the run-to-run caveat names the current run
     # The positioning the README must keep, and nothing it must not claim.
     assert "not an autonomous loan approval system" in readme
     assert "AI interprets. Code validates. You confirm. Models estimate. Rules protect. Humans decide." in readme

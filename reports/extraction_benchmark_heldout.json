@@ -1,11 +1,11 @@
 {
- "ts": 1794655175.583017,
+ "ts": 1794728368.966079,
  "mode": "parser",
  "set": "heldout",
  "source": "tests/extraction_heldout.json",
  "about": "Held-out answers: written on 13 Nov 2026 after the parser was frozen at commit d30a500, without running the parser on them first, and never used to tune it. New phrasings, not variants of the dev set (tests/extraction_cases.json, which the parser was fixed against). Hand-written by the developers, not real caller transcripts. Same outcome rules as the dev set: a number, 'read_back', 'choose', 'not_stored' or 'contains:<text>'; a list means any of those is correct.",
  "cases": 54,
- "correct": 51,
+ "correct": 50,
  "gemini_turns": 0,
  "by_kind": {
   "Devanagari": {
@@ -30,7 +30,7 @@
   },
   "Hindi words": {
    "cases": 4,
-   "correct": 4
+   "correct": 3
   },
   "Indian digit grouping": {
    "cases": 1,
@@ -92,6 +92,16 @@
    "said": "fifty thousand rupees",
    "expect": 50000,
    "kind": "English words",
+   "got": "read_back",
+   "correct": false,
+   "llm": "fallback"
+  },
+  {
+   "field": "loan_amount",
+   "lang": "hi",
+   "said": "pandrah hazar",
+   "expect": 15000,
+   "kind": "Hindi words",
    "got": "read_back",
    "correct": false,
    "llm": "fallback"
@@ -214,8 +224,8 @@
    "said": "pandrah hazar",
    "expect": 15000,
    "kind": "Hindi words",
-   "got": 15000.0,
-   "correct": true,
+   "got": "read_back",
+   "correct": false,
    "llm": "fallback"
   },
   {

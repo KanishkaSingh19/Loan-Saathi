@@ -1,5 +1,5 @@
 {
- "ts": 1794655169.1087675,
+ "ts": 1794728359.3268635,
  "mode": "parser",
  "set": "dev",
  "source": "tests/extraction_cases.json",
@@ -219,9 +219,9 @@
    "field": "loan_amount",
    "lang": "hi",
    "said": "pachaas hazaar",
-   "expect": 50000,
+   "expect": "read_back",
    "kind": "Hindi words",
-   "got": 50000.0,
+   "got": "read_back",
    "correct": true,
    "llm": "fallback"
   },
@@ -229,9 +229,9 @@
    "field": "loan_amount",
    "lang": "hi",
    "said": "ek lakh pachas hazaar",
-   "expect": 150000,
+   "expect": "read_back",
    "kind": "compound amount",
-   "got": 150000.0,
+   "got": "read_back",
    "correct": true,
    "llm": "fallback"
   },
@@ -442,9 +442,9 @@
    "field": "monthly_income",
    "lang": "hi",
    "said": "पचास हज़ार कमाता हूँ",
-   "expect": 50000,
+   "expect": "read_back",
    "kind": "Devanagari sentence",
-   "got": 50000.0,
+   "got": "read_back",
    "correct": true,
    "llm": "fallback"
   },
