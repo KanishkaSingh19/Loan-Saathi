@@ -135,3 +135,11 @@ def test_the_trust_line_says_only_what_is_true():
     assert "Nothing is shared with lenders" not in SCREEN      # an advisor case can be sent on (ADVISOR_WEBHOOK_URL)
     assert "const consent = false;" in SCREEN                  # nothing is stored until the caller says yes
     assert "minutes" not in SCREEN[SCREEN.index("hero-concrete"):SCREEN.index("landing-cta")]   # no unmeasured time
+
+
+# ---- no borrower screen shows an empty section ----
+def test_the_simulator_shows_a_hint_not_an_empty_card_before_a_what_if():
+    # Found by rendering every borrower screen of a local call and listing sections with a heading and no body:
+    # the simulator's "Alternative" card (383 px tall, empty) was the only one.
+    sim = (ROOT / "dashboard" / "src" / "components" / "Simulator.jsx").read_text(encoding="utf-8")
+    assert "alternative empty" not in sim and 'className="sim-hint"' in sim

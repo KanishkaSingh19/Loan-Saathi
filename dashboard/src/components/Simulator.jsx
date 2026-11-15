@@ -285,12 +285,10 @@ export default function Simulator({
           <ScenarioPanel title="Alternative" note={onSafer ? "Lower-burden option" : "Simulation"} s={sim}
             cmp={result.compare} risk={altRisk || { text: "–" }} kind="alternative" />
         ) : (
-          <section className="what-if-card alternative empty" aria-label="Alternative">
-            <header>
-              <h4>Alternative</h4>
-              <p>Move a slider, type an amount, or ask Saathi &ldquo;what if I borrow 2 lakh?&rdquo;</p>
-            </header>
-          </section>
+          <p className="sim-hint">
+            Move a slider, type an amount, or ask Saathi &ldquo;what if I borrow 2 lakh?&rdquo; to see an
+            alternative next to your request.
+          </p>
         )}
       </div>
 
