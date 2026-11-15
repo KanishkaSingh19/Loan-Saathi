@@ -155,16 +155,24 @@ No labelled Indian outcome data is available to us, so we do not claim any of th
 
 ## Product screenshots
 
-Taken from the [live demo](https://loan-saathi-web.onrender.com) during one typed call in Hinglish: a ₹80,000 bike
+Taken from the [live demo](https://loan-saathi-web.onrender.com) during typed calls in Hinglish: a ₹80,000 bike
 loan over 24 months on a ₹35,000 monthly income. [DEMO.md](DEMO.md) walks through each screen.
 
-**Home.** One button to start talking, or type instead.
+**Home.** One button to start talking, or type instead, or hear an example call first.
 
 ![Home screen with the Talk to Saathi button](docs/screenshots/landing.png)
+
+**Example call.** A made-up caller, marked "not your result" throughout. It plays with no server call.
+
+![An example call, labelled as an example and not the visitor's result](docs/screenshots/example.png)
 
 **Conversation.** Saathi asks one question at a time; the panel on the right shows what it has understood so far.
 
 ![A live call, with the answers captured so far](docs/screenshots/conversation.png)
+
+**Review before sending.** A typed or tap-to-talk answer with a number is shown for two seconds, with Edit and Send.
+
+![An answer with a number held for review before it is sent](docs/screenshots/review.png)
 
 **Confirmation.** "Here's what I understood." Nothing is estimated until the borrower confirms.
 
@@ -179,7 +187,8 @@ as a range.
 
 ![Borrowing picture with each figure labelled by its source](docs/screenshots/financial-picture.png)
 
-**Why this result.** What worked in the borrower's favour and what held it back.
+**Why this result.** What worked in the borrower's favour and what held it back. Each reason opens to the
+borrower's own words and the rule or model factor behind it.
 
 ![Result cards and the reasons behind them](docs/screenshots/reasons.png)
 
