@@ -1,0 +1,333 @@
+{
+ "ts": 1794720649.6918123,
+ "method": "src/bench_latency.py twice on one machine against a local server: the same scripted 13-turn Hinglish call, parser only (no LLM), Gnani streaming STT and TTS over the public internet. Before: the audio cache off, every reply synthesised live. After: the Hinglish fixed lines pre-generated (scripts/pregenerate_audio.py --lang hi) and the cache on. One run each; the caller is a synthetic voice. With an LLM phrasing the questions, fewer replies match a fixed line; that is not measured here.",
+ "pregenerated": {
+  "language": "hi-en",
+  "clips": 143,
+  "seconds": 880.6,
+  "megabytes": 42.3
+ },
+ "before": {
+  "note": "parser only (no LLM), audio cache off",
+  "turns": 13,
+  "audio_from": {
+   "miss": 13
+  },
+  "summary": {
+   "speech_end_to_transcript_ms": {
+    "median": 937,
+    "p90": 1027,
+    "n": 13
+   },
+   "transcript_to_reply_ms": {
+    "median": 16,
+    "p90": 75,
+    "n": 13
+   },
+   "reply_to_first_audio_ms": {
+    "median": 769,
+    "p90": 820,
+    "n": 13
+   },
+   "speech_end_to_first_audio_ms": {
+    "median": 1700,
+    "p90": 1944,
+    "n": 13
+   }
+  },
+  "rows": [
+   {
+    "said": "Mujhe teen lakh rupaye ka loan chahiye, dukaan ke liye.",
+    "heard": "मुझे ₹3,00,000 का लोन चाहिए दुकान के लिए।",
+    "llm": "fallback",
+    "audio_from": "miss",
+    "speech_end_to_transcript_ms": 936,
+    "transcript_to_reply_ms": 20,
+    "reply_to_first_audio_ms": 719,
+    "speech_end_to_first_audio_ms": 1674
+   },
+   {
+    "said": "Do saal mein chukaunga.",
+    "heard": "2 साल में चुकाऊंगा",
+    "llm": "fallback",
+    "audio_from": "miss",
+    "speech_end_to_transcript_ms": 937,
+    "transcript_to_reply_ms": 16,
+    "reply_to_first_audio_ms": 663,
+    "speech_end_to_first_audio_ms": 1616
+   },
+   {
+    "said": "Meri salary chaalis hazaar hai.",
+    "heard": "मेरी सैलरी 40,000 है।",
+    "llm": "fallback",
+    "audio_from": "miss",
+    "speech_end_to_transcript_ms": 902,
+    "transcript_to_reply_ms": 13,
+    "reply_to_first_audio_ms": 680,
+    "speech_end_to_first_audio_ms": 1595
+   },
+   {
+    "said": "Meri kirana ki dukaan hai.",
+    "heard": "मेरी किराना की दुकान है।",
+    "llm": "fallback",
+    "audio_from": "miss",
+    "speech_end_to_transcript_ms": 795,
+    "transcript_to_reply_ms": 13,
+    "reply_to_first_audio_ms": 788,
+    "speech_end_to_first_audio_ms": 1595
+   },
+   {
+    "said": "Das saal se.",
+    "heard": "10 साल से",
+    "llm": "fallback",
+    "audio_from": "miss",
+    "speech_end_to_transcript_ms": 980,
+    "transcript_to_reply_ms": 13,
+    "reply_to_first_audio_ms": 725,
+    "speech_end_to_first_audio_ms": 1718
+   },
+   {
+    "said": "Ek loan chal raha hai.",
+    "heard": "एक लोन चल रहा है",
+    "llm": "fallback",
+    "audio_from": "miss",
+    "speech_end_to_transcript_ms": 11001,
+    "transcript_to_reply_ms": 18,
+    "reply_to_first_audio_ms": 800,
+    "speech_end_to_first_audio_ms": 11819
+   },
+   {
+    "said": "Aath hazaar mahina EMI hai.",
+    "heard": "8,000 महीना ई एम आई है",
+    "llm": "fallback",
+    "audio_from": "miss",
+    "speech_end_to_transcript_ms": 1022,
+    "transcript_to_reply_ms": 20,
+    "reply_to_first_audio_ms": 729,
+    "speech_end_to_first_audio_ms": 1771
+   },
+   {
+    "said": "Dedh lakh baaki hai.",
+    "heard": "डेढ़ लाख बाकी है।",
+    "llm": "fallback",
+    "audio_from": "miss",
+    "speech_end_to_transcript_ms": 1027,
+    "transcript_to_reply_ms": 83,
+    "reply_to_first_audio_ms": 833,
+    "speech_end_to_first_audio_ms": 1944
+   },
+   {
+    "said": "Do loan liye hain pehle.",
+    "heard": "2 लोन लिए हैं पहले",
+    "llm": "fallback",
+    "audio_from": "miss",
+    "speech_end_to_transcript_ms": 846,
+    "transcript_to_reply_ms": 75,
+    "reply_to_first_audio_ms": 808,
+    "speech_end_to_first_audio_ms": 1729
+   },
+   {
+    "said": "Nahi.",
+    "heard": "नहीं",
+    "llm": "fallback",
+    "audio_from": "miss",
+    "speech_end_to_transcript_ms": 913,
+    "transcript_to_reply_ms": 11,
+    "reply_to_first_audio_ms": 776,
+    "speech_end_to_first_audio_ms": 1700
+   },
+   {
+    "said": "Nahi.",
+    "heard": "नहीं।",
+    "llm": "fallback",
+    "audio_from": "miss",
+    "speech_end_to_transcript_ms": 722,
+    "transcript_to_reply_ms": 11,
+    "reply_to_first_audio_ms": 769,
+    "speech_end_to_first_audio_ms": 1502
+   },
+   {
+    "said": "Apna ghar hai.",
+    "heard": "अपना घर है।",
+    "llm": "fallback",
+    "audio_from": "miss",
+    "speech_end_to_transcript_ms": 965,
+    "transcript_to_reply_ms": 74,
+    "reply_to_first_audio_ms": 820,
+    "speech_end_to_first_audio_ms": 1859
+   },
+   {
+    "said": "Paintees saal.",
+    "heard": "35 साल",
+    "llm": "fallback",
+    "audio_from": "miss",
+    "speech_end_to_transcript_ms": 947,
+    "transcript_to_reply_ms": 14,
+    "reply_to_first_audio_ms": 736,
+    "speech_end_to_first_audio_ms": 1697
+   }
+  ]
+ },
+ "after": {
+  "note": "parser only (no LLM), pre-generated Hinglish clips, audio cache on",
+  "turns": 13,
+  "audio_from": {
+   "pregenerated": 10,
+   "miss": 3
+  },
+  "summary": {
+   "speech_end_to_transcript_ms": {
+    "median": 897,
+    "p90": 960,
+    "n": 13
+   },
+   "transcript_to_reply_ms": {
+    "median": 17,
+    "p90": 72,
+    "n": 13
+   },
+   "reply_to_first_audio_ms": {
+    "median": 9,
+    "p90": 710,
+    "n": 13
+   },
+   "speech_end_to_first_audio_ms": {
+    "median": 956,
+    "p90": 1639,
+    "n": 13
+   }
+  },
+  "rows": [
+   {
+    "said": "Mujhe teen lakh rupaye ka loan chahiye, dukaan ke liye.",
+    "heard": "मुझे ₹3,00,000 का लोन चाहिए दुकान के लिए।",
+    "llm": "fallback",
+    "audio_from": "pregenerated",
+    "speech_end_to_transcript_ms": 994,
+    "transcript_to_reply_ms": 19,
+    "reply_to_first_audio_ms": 15,
+    "speech_end_to_first_audio_ms": 1028
+   },
+   {
+    "said": "Do saal mein chukaunga.",
+    "heard": "2 साल में चुकाऊंगा",
+    "llm": "fallback",
+    "audio_from": "pregenerated",
+    "speech_end_to_transcript_ms": 847,
+    "transcript_to_reply_ms": 13,
+    "reply_to_first_audio_ms": 9,
+    "speech_end_to_first_audio_ms": 868
+   },
+   {
+    "said": "Meri salary chaalis hazaar hai.",
+    "heard": "मेरी सैलरी 40,000 है।",
+    "llm": "fallback",
+    "audio_from": "pregenerated",
+    "speech_end_to_transcript_ms": 880,
+    "transcript_to_reply_ms": 12,
+    "reply_to_first_audio_ms": 9,
+    "speech_end_to_first_audio_ms": 901
+   },
+   {
+    "said": "Meri kirana ki dukaan hai.",
+    "heard": "मेरी किराना की दुकान है।",
+    "llm": "fallback",
+    "audio_from": "miss",
+    "speech_end_to_transcript_ms": 937,
+    "transcript_to_reply_ms": 12,
+    "reply_to_first_audio_ms": 690,
+    "speech_end_to_first_audio_ms": 1639
+   },
+   {
+    "said": "Das saal se.",
+    "heard": "10 साल से",
+    "llm": "fallback",
+    "audio_from": "miss",
+    "speech_end_to_transcript_ms": 744,
+    "transcript_to_reply_ms": 30,
+    "reply_to_first_audio_ms": 865,
+    "speech_end_to_first_audio_ms": 1639
+   },
+   {
+    "said": "Ek loan chal raha hai.",
+    "heard": "एक लोन चल रहा है",
+    "llm": "fallback",
+    "audio_from": "pregenerated",
+    "speech_end_to_transcript_ms": 901,
+    "transcript_to_reply_ms": 14,
+    "reply_to_first_audio_ms": 14,
+    "speech_end_to_first_audio_ms": 929
+   },
+   {
+    "said": "Aath hazaar mahina EMI hai.",
+    "heard": "8,000 महीना ई एम आई है",
+    "llm": "fallback",
+    "audio_from": "pregenerated",
+    "speech_end_to_transcript_ms": 813,
+    "transcript_to_reply_ms": 18,
+    "reply_to_first_audio_ms": 9,
+    "speech_end_to_first_audio_ms": 841
+   },
+   {
+    "said": "Dedh lakh baaki hai.",
+    "heard": "डेढ़ लाख बाकी है।",
+    "llm": "fallback",
+    "audio_from": "pregenerated",
+    "speech_end_to_transcript_ms": 960,
+    "transcript_to_reply_ms": 79,
+    "reply_to_first_audio_ms": 9,
+    "speech_end_to_first_audio_ms": 1048
+   },
+   {
+    "said": "Do loan liye hain pehle.",
+    "heard": "2 लोन लिए हैं पहले",
+    "llm": "fallback",
+    "audio_from": "pregenerated",
+    "speech_end_to_transcript_ms": 789,
+    "transcript_to_reply_ms": 72,
+    "reply_to_first_audio_ms": 9,
+    "speech_end_to_first_audio_ms": 869
+   },
+   {
+    "said": "Nahi.",
+    "heard": "नहीं",
+    "llm": "fallback",
+    "audio_from": "pregenerated",
+    "speech_end_to_transcript_ms": 930,
+    "transcript_to_reply_ms": 17,
+    "reply_to_first_audio_ms": 9,
+    "speech_end_to_first_audio_ms": 956
+   },
+   {
+    "said": "Nahi.",
+    "heard": "नहीं",
+    "llm": "fallback",
+    "audio_from": "miss",
+    "speech_end_to_transcript_ms": 910,
+    "transcript_to_reply_ms": 12,
+    "reply_to_first_audio_ms": 710,
+    "speech_end_to_first_audio_ms": 1632
+   },
+   {
+    "said": "Apna ghar hai.",
+    "heard": "अपना घर है।",
+    "llm": "fallback",
+    "audio_from": "pregenerated",
+    "speech_end_to_transcript_ms": 897,
+    "transcript_to_reply_ms": 69,
+    "reply_to_first_audio_ms": 10,
+    "speech_end_to_first_audio_ms": 976
+   },
+   {
+    "said": "Paintees saal.",
+    "heard": "35 साल",
+    "llm": "fallback",
+    "audio_from": "pregenerated",
+    "speech_end_to_transcript_ms": 885,
+    "transcript_to_reply_ms": 16,
+    "reply_to_first_audio_ms": 8,
+    "speech_end_to_first_audio_ms": 909
+   }
+  ]
+ }
+}

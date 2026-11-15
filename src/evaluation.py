@@ -390,6 +390,7 @@ def test_env():
     if not env.get("LIVE_LLM_TESTS"):
         env["GROQ_DISABLED"] = "1"
     env.setdefault("ASK_LOAN_PURPOSE", "0")  # the scripted suites predate the loan-purpose question
+    env["TTS_CACHE"] = "0"  # suites fake the speech service: fake audio must never enter the real audio cache
     return env
 
 

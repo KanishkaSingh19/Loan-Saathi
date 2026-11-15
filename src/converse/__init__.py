@@ -38,6 +38,7 @@ The package (one module per concern, each importing only from the ones before it
     validation checks, formatting, next question  parser     our own parser (no LLM)
     llm        the provider router, extraction    sessions   sessions, summary, buttons, public view
     values     read-backs, contradictions         dialogue   the turn and its state handlers
+    fixed      every fixed line, for pre-generated audio
 
 `import converse` still gives every name (underscore ones too). Setting an attribute on the package
 (`converse.SHORT_CALL = False`, `monkeypatch.setattr(converse, "_gemini", fake)`) also sets it in each
@@ -46,9 +47,9 @@ submodule that has that name, so the code that reads it sees the change.
 import sys
 import types
 
-from . import dialogue, faq, fields, llm, parser, sessions, settings, states, texts, validation, values
+from . import dialogue, faq, fields, fixed, llm, parser, sessions, settings, states, texts, validation, values
 
-_SUBMODULES = (settings, states, fields, texts, faq, validation, parser, llm, sessions, values, dialogue)
+_SUBMODULES = (settings, states, fields, texts, faq, validation, parser, llm, sessions, values, dialogue, fixed)
 for _m in _SUBMODULES:
     for _name, _value in vars(_m).items():
         if not (_name.startswith("__") and _name.endswith("__")) and not isinstance(_value, types.ModuleType):

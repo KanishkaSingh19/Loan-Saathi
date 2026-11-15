@@ -55,6 +55,7 @@ from policy import POLICY  # noqa: E402
 import scoring  # noqa: E402
 import simulate  # noqa: E402
 import spoken  # noqa: E402
+import tts_cache  # noqa: E402
 import whatsapp  # noqa: E402
 import study  # noqa: E402
 
@@ -1320,13 +1321,21 @@ async def text_to_speech_stream(body: SpeechRequest, request: Request, x_webhook
     """The reply as raw 16-bit mono PCM (24 kHz), streamed as Gnani produces it (TTS over SSE), so the
     browser starts speaking before the whole reply is synthesised."""
     _need_call(request, x_webhook_key, "speech")
+    payload = _tts_payload(body, container="raw", rate=STREAM_RATE)
+    # A line said before (a pre-generated clip, or live output kept by tts_cache) is played without the speech
+    # service: same text as spoken, language, voice, model, speed and rate, or it is not a match.
+    cache_key = tts_cache.key(payload["text"], body.language, body.voice, body.model, body.speed, STREAM_RATE)
+    cached, where = tts_cache.lookup(cache_key)
+    if cached:
+        return Response(content=cached, media_type=f"audio/L16; rate={STREAM_RATE}; channels=1",
+                        headers={"X-Sample-Rate": str(STREAM_RATE), "Cache-Control": "no-store",
+                                 "X-TTS-Cache": where})
     _check_speech_api(GNANI_TTS_API_KEY)
     await _tts_turn()
     client = httpx.AsyncClient(timeout=httpx.Timeout(65.0, connect=10.0))
     try:
         upstream = await client.send(client.build_request(
-            "POST", GNANI_TTS_SSE_URL, headers={"X-API-Key-ID": GNANI_TTS_API_KEY},
-            json=_tts_payload(body, container="raw", rate=STREAM_RATE)), stream=True)
+            "POST", GNANI_TTS_SSE_URL, headers={"X-API-Key-ID": GNANI_TTS_API_KEY}, json=payload), stream=True)
     except httpx.RequestError as exc:
         await client.aclose()
         _TTS_LOCK.release()
@@ -1339,6 +1348,7 @@ async def text_to_speech_stream(body: SpeechRequest, request: Request, x_webhook
 
     async def pcm():
         carry = b""
+        kept, complete = [], False
         try:
             event = None
             async for line in upstream.aiter_lines():
@@ -1356,16 +1366,21 @@ async def text_to_speech_stream(body: SpeechRequest, request: Request, x_webhook
                     cut = len(chunk) - len(chunk) % 2      # keep whole 16-bit samples
                     carry = chunk[cut:]
                     if cut:
+                        kept.append(chunk[:cut])
                         yield chunk[:cut]
                     if data.get("is_final"):
+                        complete = True
                         break
         finally:
             await upstream.aclose()
             await client.aclose()
             _TTS_LOCK.release()
+            if complete and kept:  # only a whole utterance is kept, never one cut short
+                tts_cache.store(cache_key, b"".join(kept), payload["text"])
 
     return StreamingResponse(pcm(), media_type=f"audio/L16; rate={STREAM_RATE}; channels=1",
-                             headers={"X-Sample-Rate": str(STREAM_RATE), "Cache-Control": "no-store"})
+                             headers={"X-Sample-Rate": str(STREAM_RATE), "Cache-Control": "no-store",
+                                      "X-TTS-Cache": "miss"})
 
 
 @app.websocket("/ws/stt")

@@ -161,6 +161,19 @@ answers, an advisor request or language switch always wins, a number makes it an
 after a result a question about their own numbers goes to the simulator. Hinglish and English only (Hindi in
 Devanagari is read as Hindi); more languages would need checked translations of every line.
 
+### 24. Fixed lines are spoken from clips; live speech is cached by hash
+**Decision.** `scripts/pregenerate_audio.py` synthesises every fixed line once (`src/converse/fixed.py`: openings,
+questions, re-asks, fixed sentences) and `/v1/tts/stream` plays a clip when the reply matches one exactly. Live
+output is kept by a hash of the spoken text, language, voice, model, speed and rate (`src/tts_cache.py`): in memory
+for every line, on disk only for lines without digits, since a line with a number is about one caller.
+**Measured.** `reports/tts_cache_benchmark.json`, one run each of the scripted 13-turn call, parser only: reply to
+first audio 769 ms -> 9 ms (median), caller stops to first audio 1,700 ms -> 956 ms (median), 1,944 ms -> 1,639 ms
+(P90); 10 of 13 replies came from clips.
+**Limits.** A reply phrased by an LLM rarely matches a fixed line, so with Groq or Gemini answering, mainly the
+opening and the fixed sentences are helped; that case is not measured. The clips (about 40 MB a language, raw PCM)
+are not in the repository or the Docker image, so a fresh deployment has only the run-time cache until the script
+is run there. **Enforced.** `tests/test_tts_cache.py`.
+
 ## Evaluation
 
 ### 19. Dev and held-out extraction sets are reported apart

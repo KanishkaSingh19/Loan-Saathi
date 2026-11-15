@@ -13,3 +13,7 @@ collect_ignore_glob = ["suites/*"]
 # The scripted suites and older tests were written before "What is the loan for?" was asked first; they keep
 # their question order. tests/test_loan_purpose.py and tests/test_documents.py switch it on.
 os.environ.setdefault("ASK_LOAN_PURPOSE", "0")
+
+# Tests fake the speech service, so the audio cache is off: fake audio must never be stored where the real server
+# would play it. tests/test_tts_cache.py switches it on with temporary folders.
+os.environ["TTS_CACHE"] = "0"

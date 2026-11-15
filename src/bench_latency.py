@@ -103,11 +103,12 @@ async def run(base, key, turns):
             first = None
             async with client.stream("POST", f"{base}/v1/tts/stream", headers={"X-Webhook-Key": key},
                                      json={"text": body["reply"], "language": "hi-en"}) as s:
+                audio_from = s.headers.get("X-TTS-Cache", "")  # miss = synthesised live; else a stored clip
                 async for chunk in s.aiter_bytes():
                     if chunk and first is None:
                         first = time.perf_counter()
             ms = lambda a, b: round((b - a) * 1000)  # noqa: E731
-            rows.append({"said": said, "heard": heard, "llm": body.get("llm", ""),
+            rows.append({"said": said, "heard": heard, "llm": body.get("llm", ""), "audio_from": audio_from,
                          "speech_end_to_transcript_ms": ms(speech_end, heard_at),
                          "transcript_to_reply_ms": ms(heard_at, reply_at),
                          "reply_to_first_audio_ms": ms(reply_at, first),
@@ -132,6 +133,8 @@ def main():
     ap.add_argument("--base", default="http://127.0.0.1:8000")
     ap.add_argument("--key", required=True)
     ap.add_argument("--turns", type=int, default=len(CALLER))
+    ap.add_argument("--out", default=str(OUT), help="where to write the report (default: the Evaluation Lab's file)")
+    ap.add_argument("--note", default="", help="a line describing this run's set-up, stored in the report")
     a = ap.parse_args()
     rows = asyncio.run(run(a.base.rstrip("/"), a.key, a.turns))
     report = {"ts": time.time(), "python": platform.python_version(), "turns": len(rows),
@@ -139,8 +142,11 @@ def main():
                          "the same machine as the server; Gnani over the public internet. Measures the server "
                          "pipeline, not a phone line or a real caller."),
               "summary": summarise(rows), "rows": rows}
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+    if a.note:
+        report["note"] = a.note
+    out = Path(a.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(report["summary"], indent=1))
 
 

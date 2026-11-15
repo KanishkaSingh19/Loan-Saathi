@@ -18,3 +18,6 @@ __pycache__/
 
 # Kaggle competition output, not part of the product
 submission.csv
+
+# Pre-generated Saathi audio (raw PCM, about 40 MB per language): made by scripts/pregenerate_audio.py
+audio/pregenerated/
