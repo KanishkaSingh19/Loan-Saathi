@@ -176,7 +176,8 @@ export default function Assessment({
   lang = "en",
   sessionId = "",
   advisorCase = "",
-  example = false, // the landing page's example call: nothing here may call the server
+  example = false, // the landing page's example call or a shared link: no Listen button, no advisor panel
+  simulateWith = undefined, // a shared result link: the simulator runs through the link's own route
 }) {
   const [currentSim, setCurrentSim] = useState(null); // { loan, tenure } while a simulation is shown
   if (!assessment) return null;
@@ -278,10 +279,11 @@ export default function Assessment({
                 18% yearly interest. Still a pre-screening, not an offer.</p>
             </section>
           ) : null}
-          {prescreenId ? (
+          {prescreenId || simulateWith ? (
             <Simulator
               apiKey={apiKey}
               prescreenId={prescreenId}
+              simulateWith={simulateWith}
               liveSimulation={liveSimulation}
               onUnauthorized={onUnauthorized}
               onSimulationChange={setCurrentSim}

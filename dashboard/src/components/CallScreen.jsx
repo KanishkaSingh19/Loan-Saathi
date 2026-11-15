@@ -7,6 +7,7 @@ import AdvisorPanel from "./AdvisorPanel";
 import ExampleCall from "./ExampleCall";
 import Assessment from "./Assessment";
 import OfferCheck from "./OfferCheck";
+import ShareResult from "./ShareResult";
 import { documentsFor, resultHero } from "../resultView";
 import { progressText } from "../stages";
 import { REVIEW_MS, reviewLabel, reviewReason } from "../reviewView";
@@ -788,6 +789,9 @@ export default function CallScreen({ apiKey, onUnauthorized, onOpenPrescreen, st
               </ul>
               <p className="muted small">{result.documents_note?.[call.language === "hi" ? "hi" : "en"]}</p>
             </details>
+          ) : null}
+          {call?.consent && result && hero && result.assessment?.status !== "paused" && call.prescreen_id ? (
+            <ShareResult apiKey={apiKey} onUnauthorized={onUnauthorized} />
           ) : null}
           {result ? (
             <details className="see-details">

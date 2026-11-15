@@ -52,6 +52,7 @@ import llm as llm_mod  # noqa: E402
 import documents  # noqa: E402
 import normalize as norm  # noqa: E402
 import offer as offer_mod  # noqa: E402
+import result_share  # noqa: E402
 from policy import POLICY  # noqa: E402
 import scoring  # noqa: E402
 import simulate  # noqa: E402
@@ -137,6 +138,17 @@ class SimulateRequest(BaseModel):
     scenarios: bool = False
 
 
+class ShareResultRequest(BaseModel):
+    """Send this call's saved result to the caller's own WhatsApp number (an Indian mobile number)."""
+    phone: str = Field(min_length=8, max_length=20)
+
+
+class SharedSimulateRequest(BaseModel):
+    loan_amount: float | None = None
+    tenure_months: float | None = None
+    scenarios: bool = False
+
+
 class OfferCheckRequest(BaseModel):
     """An offer the borrower got. Either `text` ("2 lakh, 24 mahine, EMI 11,000, fee 2000") or the fields;
     fields win. Values may be spoken forms ("2 lakh", "2 saal")."""
@@ -207,6 +219,9 @@ _SCHEMA = [
     "CREATE TABLE IF NOT EXISTS latency_metrics (id TEXT PRIMARY KEY, ts {real}, payload TEXT)",
     "CREATE TABLE IF NOT EXISTS wa_threads (id TEXT PRIMARY KEY, ts {real}, payload TEXT)",
     "CREATE TABLE IF NOT EXISTS decision_audit (id TEXT PRIMARY KEY, ts {real}, payload TEXT)",
+    # Links to a saved result sent to the caller's WhatsApp. id = a hash of the link's token; ts = when the
+    # result was saved, so the link is purged with it. The payload holds no phone number, only a salted hash.
+    "CREATE TABLE IF NOT EXISTS result_links (id TEXT PRIMARY KEY, ts {real}, payload TEXT)",
 ]
 _schema_ready = False
 
@@ -910,6 +925,105 @@ def simulate_route(body: SimulateRequest, request: Request, x_webhook_key: str =
         raise HTTPException(status_code=422, detail=str(e)) from None
 
 
+# ---------- the result on WhatsApp, and the link back to it ----------
+
+# Where a result link opens: the public dashboard. Without it, the address this server was reached at.
+PUBLIC_DASHBOARD_URL = os.environ.get("PUBLIC_DASHBOARD_URL", "").strip().rstrip("/")
+RATE["share"] = (int(os.environ.get("RESULT_SHARES_PER_NUMBER_DAY") or 3), 86400)
+
+
+def _shared(token):
+    """(prescreen id, expiry time, language) for a live result link; 404 once it has expired or never existed."""
+    rows = _run("SELECT ts, payload FROM result_links WHERE id = ?", (result_share.token_id(token),), fetch=True)
+    if not rows:
+        raise HTTPException(status_code=404, detail="This link is no longer valid. Saved results are kept for "
+                                                    f"{RETENTION_DAYS} days.")
+    saved_at, payload = float(rows[0][0]), json.loads(rows[0][1])
+    expires = saved_at + RETENTION_DAYS * 86400
+    if time.time() > expires:
+        raise HTTPException(status_code=404, detail="This link has expired. Saved results are kept for "
+                                                    f"{RETENTION_DAYS} days.")
+    return payload["prescreen_id"], expires, payload.get("language", "en")
+
+
+@app.post("/v1/result/whatsapp")
+async def share_result(body: ShareResultRequest, request: Request, x_webhook_key: str = Header(default="")):
+    """Send the caller's saved result to their WhatsApp: a short summary and a link to the result and its
+    simulator, valid while the saved call is kept. Only for a call whose answers the caller agreed to save. The
+    number is used to send and is never stored: a salted hash limits repeats."""
+    role, owner = _need_call(request, x_webhook_key, "turn")
+    if owner is None:
+        raise HTTPException(status_code=400, detail="This works from the caller's own call.")
+    if not owner.get("consent"):
+        raise HTTPException(status_code=409, detail="Saathi can only send a result that was saved. Say 'save my "
+                                                    "answers' in the call first.")
+    pid, result = owner.get("prescreen_id"), owner.get("result")
+    if not pid or not result or not result.get("assessment"):
+        raise HTTPException(status_code=409, detail="There is no result to send yet. Finish the pre-screening first.")
+    wa_id = result_share.normalize_phone(body.phone)
+    if not wa_id:
+        raise HTTPException(status_code=422, detail="Please enter a 10-digit Indian mobile number.")
+    rows = _run("SELECT ts FROM prescreens WHERE id = ?", (pid,), fetch=True)
+    if not rows:
+        raise HTTPException(status_code=409, detail="This result was not saved, so there is nothing to link to.")
+    number = result_share.phone_hash(wa_id, WEBHOOK_KEY)
+    if _limited("share", number):
+        raise HTTPException(status_code=429, detail="This number has been sent a result several times today. "
+                                                    "Please try again tomorrow.")
+    token = result_share.new_token()
+    lang = owner.get("lang", "en")
+    _run("INSERT INTO result_links VALUES (?,?,?)", (result_share.token_id(token), float(rows[0][0]), json.dumps(
+        {"prescreen_id": pid, "language": lang, "phone_hash": number, "created": time.time()})))
+    base = PUBLIC_DASHBOARD_URL or (str(request.base_url).rstrip("/") + "/dashboard")
+    url = result_share.link(base, token)
+    days = max(1, int((float(rows[0][0]) + RETENTION_DAYS * 86400 - time.time()) // 86400))
+    text = result_share.message(result, url, lang, days)
+    configured = bool(WHATSAPP_TOKEN and WHATSAPP_PHONE_NUMBER_ID)
+    sent = False
+    if configured:
+        try:
+            async with httpx.AsyncClient(timeout=20.0) as client:
+                sent = await _wa_send(client, whatsapp.outgoing(wa_id, text)[0])
+        except httpx.RequestError as e:
+            print(f"[share] WhatsApp send failed: {type(e).__name__}", flush=True)
+    owner["result_shared"] = {"sent": sent, "ts": round(time.time(), 3)}
+    print(f"[share {owner['id']}] result link created; WhatsApp {'sent' if sent else 'not sent'}", flush=True)
+    return {"sent": sent, "configured": configured, "link": url, "valid_days": days, "message": text,
+            "note": ("Sent to your WhatsApp." if sent else
+                     "WhatsApp is not set up on this server, so nothing was sent. You can open or copy the link."
+                     if not configured else
+                     "WhatsApp did not accept the message (it only delivers to a number that has messaged Saathi "
+                     "in the last 24 hours). You can open or copy the link.")}
+
+
+@app.get("/v1/shared/{token}")
+def shared_result(token: str, request: Request):
+    """The saved result behind a link sent to the caller's WhatsApp. The token is the only key; it expires with
+    the saved call."""
+    _open()
+    if _limited("turn", _client_ip(request.headers, request.client)):
+        raise HTTPException(status_code=429, detail="Too many requests from your network. Please wait a minute.")
+    pid, expires, lang = _shared(token)
+    _, _, result = _load_prescreen(pid)
+    return {"result": result_share.public_result(result), "language": lang, "expires": expires,
+            "label": "Your saved estimate. Not a lender's decision."}
+
+
+@app.post("/v1/shared/{token}/simulate")
+def shared_simulate(token: str, body: SharedSimulateRequest, request: Request):
+    """What-if on a shared result. Read-only, through the same simulator as the call."""
+    _open()
+    if _limited("turn", _client_ip(request.headers, request.client)):
+        raise HTTPException(status_code=429, detail="Too many requests from your network. Please wait a minute.")
+    pid, _, _ = _shared(token)
+    said, applicant, _ = _load_prescreen(pid)
+    context = WEB_CONTEXT if said.get("source") == "web-call" else None
+    try:
+        return simulate_for(applicant, body.loan_amount, body.tenure_months, context, body.scenarios)
+    except simulate.InvalidSimulation as e:
+        raise HTTPException(status_code=422, detail=str(e)) from None
+
+
 # ---------- advisor cases ----------
 
 def notify_advisor(case):
@@ -967,7 +1081,7 @@ def _persist(s):
 
 RETENTION_DAYS = converse.RETENTION_DAYS
 RETAINED_TABLES = ("prescreens", "calls", "sessions", "advisor_cases", "latency_metrics", "wa_threads",
-                   "study_results", "decision_audit")
+                   "study_results", "decision_audit", "result_links")
 
 
 def purge_expired(now=None):

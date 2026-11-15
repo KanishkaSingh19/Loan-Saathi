@@ -215,6 +215,7 @@ flowchart LR
 | `calls` | Post-call records from the phone agent | |
 | `advisor_cases` | Cases for a loan advisor (open → in review → closed) | Built only from the call's own data |
 | `decision_audit` | Append-only: each decision, its normalised inputs and the model and policy versions | Inputs left out when the caller refused storage |
+| `result_links` | Links to a saved result sent to the caller's WhatsApp: a hash of the link's token and the pre-screen it opens | No phone number: a salted hash only. Purged with the saved result |
 | `latency_metrics` | Measured browser turn timings | Numbers only |
 | `study_results` | User-study surveys and persona runs | Synthetic runs kept apart |
 | `wa_threads` | WhatsApp conversations | Phone numbers stored hashed |
@@ -239,6 +240,9 @@ portable placeholders. A caller can say "save mat karo" (don't save); saved call
 | `PATCH /v1/advisor-cases/{case_id}` | staff | Move a case: open → in review → closed (a name is required) |
 | `POST /v1/advisor-digest` | staff | Daily summary of open cases to the webhook |
 | `GET /v1/evaluation` | staff | Evaluation Lab evidence |
+| `POST /v1/result/whatsapp` | caller | Send the saved result and a link to the caller's WhatsApp (needs consent to save) |
+| `GET /v1/shared/{token}` | link holder | The saved result behind a WhatsApp link, until it expires |
+| `POST /v1/shared/{token}/simulate` | link holder | What-if on a shared result (read-only) |
 | `GET /v1/budget` | staff | Today's calls to each provider, the per-call cap, the public limits |
 | `GET /v1/audit` | staff | Decision audit log |
 | `POST /v1/admin/purge` | staff | Retention purge |

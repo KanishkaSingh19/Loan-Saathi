@@ -263,3 +263,33 @@ export async function submitSurvey(key, survey) {
   if (!res.ok) throw new ApiError(await errorText(res), res.status);
   return res.json();
 }
+
+/** Send this call's saved result to the caller's WhatsApp. Returns { sent, configured, link, valid_days, note }. */
+export async function shareResult(key, phone) {
+  const res = await postJson(key, "/v1/result/whatsapp", { phone });
+  if (!res.ok) throw new ApiError(await errorText(res), res.status);
+  return res.json();
+}
+
+/** The saved result behind a link (no key: the token is the key). */
+export async function fetchShared(token) {
+  const res = await fetch(`${API_BASE}/v1/shared/${encodeURIComponent(token)}`);
+  if (!res.ok) throw new ApiError(await errorText(res), res.status);
+  return res.json();
+}
+
+/**
+ * What-if on a shared result. Same shape as simulate().
+ * @param {string} token
+ * @param {{ loanAmount?: number, tenureMonths?: number, scenarios?: boolean }} [opts]
+ */
+export async function simulateShared(token, { loanAmount, tenureMonths, scenarios = false } = {}) {
+  const body = { scenarios };
+  if (loanAmount != null) body.loan_amount = loanAmount;
+  if (tenureMonths != null) body.tenure_months = tenureMonths;
+  const res = await fetch(`${API_BASE}/v1/shared/${encodeURIComponent(token)}/simulate`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new ApiError(await errorText(res), res.status);
+  return res.json();
+}

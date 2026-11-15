@@ -225,6 +225,19 @@ own server (an exception in a turn), it is removed once from that network's dail
 answers. The caller's address is held in memory only for this and is never stored with the call.
 **Enforced.** `tests/test_budget.py`.
 
+### 27. The result on WhatsApp: a summary and a link, for callers who chose to save
+**Decision.** After a result, a caller who agreed to save their answers can have it sent to their WhatsApp
+(`POST /v1/result/whatsapp`, `src/result_share.py`): the status, the EMI they can afford, next steps, and a link
+that opens the saved result and its what-if simulator (`GET /v1/shared/{token}`). The link's token is its only key,
+is stored only as a hash, and stops working when the saved call is purged (the existing retention period). The
+message is built from the decision already made and is refused if it would contain approval wording.
+**The phone number is not kept.** It is used once to send; only a salted hash is stored, to limit one number to
+three results a day. It is not in the call, the database or the logs.
+**Limits.** WhatsApp delivers a plain message only to a number that messaged the business in the last 24 hours;
+sending to anyone else needs a message template approved by Meta, which this project does not have. When WhatsApp
+is not set up, or does not accept the message, the caller is told nothing was sent and gets the link on screen.
+Sending to a real phone has not been tested: the tests use a fake WhatsApp. **Enforced.** `tests/test_result_share.py`.
+
 ## Open questions
 - Devanagari number words for years and hundreds ("पंद्रह साल से", "बारह सौ") are not parsed (held-out misses).
 - No figures from real first-time borrowers yet: every measurement above is scripted or synthetic.

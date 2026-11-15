@@ -3,6 +3,8 @@ import { loadKey, saveKey, sendPrescreen, Unauthorized, wakeServer } from "./api
 import { usePrescreens } from "./usePrescreens";
 import { FILTERS, SAMPLES } from "./constants";
 import KeyGate from "./components/KeyGate";
+import SharedResult from "./components/SharedResult";
+import { resultToken } from "./shareView";
 import StatTiles from "./components/StatTiles";
 import Feed from "./components/Feed";
 import PrescreenDetail from "./components/PrescreenDetail";
@@ -27,6 +29,13 @@ export default function App() {
   const [freshIds, setFreshIds] = useState(new Set());
   const [sending, setSending] = useState(null);
   const [view, setView] = useState("call");
+  // A result link sent to the caller's WhatsApp (…/?result=TOKEN) opens their saved estimate.
+  const [shared, setShared] = useState(() => resultToken(window.location.search));
+  const leaveShared = () => {
+    window.history.replaceState(null, "", window.location.pathname);
+    setShared("");
+    setView("call");
+  };
   const logout = useCallback(() => setKey(""), []);
   const knownIds = useRef(null);
 
@@ -160,6 +169,8 @@ export default function App() {
         <main className="layout call-layout">
           <KeyGate retry={triedKey} onSubmit={submitKey} />
         </main>
+      ) : shared && view === "call" ? (
+        <SharedResult token={shared} onStart={leaveShared} />
       ) : view === "study" ? (
         <StudyReport apiKey={key} onUnauthorized={logout} />
       ) : view === "eval" ? (

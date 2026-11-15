@@ -498,3 +498,17 @@ pre { margin: 10px 0 0; padding: 12px; background: var(--panel-2); border: 1px s
   transform-origin: left; animation: review-run 2s linear forwards; }
 @keyframes review-run { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .review-timer { animation: none; } }
+
+/* "Send this to my WhatsApp" on the result, and the page a result link opens. */
+.share-result { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.share-result h3 { margin: 0; font-size: 15px; }
+.share-row { display: flex; gap: 8px; }
+.share-row input { flex: 1; min-width: 0; font: inherit; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--panel-2); color: var(--text); }
+.share-ok { margin: 0; font-weight: 600; color: var(--good, #15803d); }
+.share-link { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 6px 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.shared-result { display: grid; gap: 16px; }
+.shared-note { padding: 20px; display: grid; gap: 10px; justify-items: start; }
+.shared-note h2 { margin: 0; }
+.shared-note p { margin: 0; }

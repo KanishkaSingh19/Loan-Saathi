@@ -84,7 +84,9 @@ export default function Simulator({
   liveSimulation = null,
   onUnauthorized = undefined,
   onSimulationChange = undefined,
+  simulateWith = undefined, // a shared result link simulates through its own route (no key, no pre-screen id)
 }) {
+  const run = simulateWith || ((opts) => simulate(apiKey, prescreenId, opts));
   const [base, setBase] = useState(null); // { original, scenarios }
   const [loan, setLoan] = useState(null);
   const [tenure, setTenure] = useState(null);
@@ -106,7 +108,7 @@ export default function Simulator({
     setBase(null);
     setResult(null);
     setError("");
-    simulate(apiKey, prescreenId, { scenarios: true })
+    run({ scenarios: true })
       .then((r) => {
         if (!alive) return;
         setBase(r);
@@ -152,7 +154,7 @@ export default function Simulator({
       setBusy(true);
       setError("");
       try {
-        const r = await simulate(apiKey, prescreenId, { loanAmount: loan, tenureMonths: tenure });
+        const r = await run({ loanAmount: loan, tenureMonths: tenure });
         if (ticket === latest.current) setResult({ simulation: r.simulation, compare: r.compare });
       } catch (err) {
         if (ticket === latest.current) fail(err);
