@@ -487,3 +487,14 @@ pre { margin: 10px 0 0; padding: 12px; background: var(--panel-2); border: 1px s
 
 /* The simulator before any what-if: a one-line hint, not an empty "Alternative" card. */
 .sim-hint { margin: 0; align-self: center; font-size: 14px; color: var(--muted); }
+
+/* Review before sending: a heard or typed number, shown for two seconds with Edit and Send. */
+.review-bar { position: relative; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0 0 8px;
+  padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid var(--violet-200); overflow: hidden; }
+.review-label { font-size: 13px; color: var(--muted); }
+.review-text { font-size: 16px; color: var(--text); overflow-wrap: anywhere; }
+.review-actions { margin-left: auto; display: flex; gap: 8px; }
+.review-timer { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--accent);
+  transform-origin: left; animation: review-run 2s linear forwards; }
+@keyframes review-run { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .review-timer { animation: none; } }

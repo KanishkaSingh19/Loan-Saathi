@@ -62,6 +62,11 @@ def capture(base, folder):
             box.fill(ANSWERS[asking])
             frame(1)
             box.press("Enter")
+            page.wait_for_timeout(350)
+            send = page.locator(".review-bar button", has_text="Send")
+            if send.count():  # an answer with a number is shown before it is sent: capture it, then send
+                frame(1)
+                send.first.click()
             page.wait_for_timeout(900)
             page.evaluate("window.scrollTo(0,0)")
             frame(1)

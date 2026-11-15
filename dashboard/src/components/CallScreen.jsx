@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ApiError, converse, reportLatency, speak, transcribe, Unauthorized } from "../api";
+import { ApiError, converse, reportLatency, speak, transcribeDetailed, Unauthorized } from "../api";
 import { fetchClip, looksLikeEcho, openLiveMic, playPcm, speakStream, VOICE_LEVEL } from "../liveVoice";
 import { startRecording } from "../recorder";
 import { chipStart, SAID_LABELS, showAnswer, START_CHIPS } from "../constants";
@@ -9,6 +9,7 @@ import Assessment from "./Assessment";
 import OfferCheck from "./OfferCheck";
 import { documentsFor, resultHero } from "../resultView";
 import { progressText } from "../stages";
+import { REVIEW_MS, reviewLabel, reviewReason } from "../reviewView";
 import { StudySetup, StudySurvey } from "./Study";
 
 // Browser web call. Live: mic -> Gnani streaming STT (/ws/stt, its VAD ends each turn) -> Gemini + our
@@ -111,6 +112,10 @@ export default function CallScreen({ apiKey, onUnauthorized, onOpenPrescreen, st
   const turn = useRef(null);                     // timings of the current voice turn, for latency reports
   const busyRef = useRef(null);
   const sendRef = useRef(null);
+  // Review before sending (tap-to-talk and typed answers only): an answer with a number in it, or one the speech
+  // service was unsure of, is shown for two seconds with Edit and Send. Hands-free turns are sent at once.
+  const [review, setReview] = useState(/** @type {{ text: string, why: string } | null} */ (null));
+  const reviewTimer = useRef(/** @type {ReturnType<typeof setTimeout> | null} */ (null));
   const langRef = useRef("hi");
   busyRef.current = busy;
   langRef.current = lang;
@@ -375,24 +380,24 @@ export default function CallScreen({ apiKey, onUnauthorized, onOpenPrescreen, st
           setError("That was too short. Tap the circle, speak, then tap it again.");
           return;
         }
-        let heard = "";
+        let heard = { transcript: "", confidence: /** @type {number | null} */ (null) };
         const tapEnd = performance.now();
         try {
-          heard = await transcribe(apiKey, wav, lang);
+          heard = await transcribeDetailed(apiKey, wav, lang);
         } catch (err) {
           setBusy(null);
           setSttFailures((n) => n + 1);
           fail(err, "I couldn't hear that clearly. Please tap the circle and try again, or type your answer.");
           return;
         }
-        if (!heard.trim()) {
+        if (!heard.transcript.trim()) {
           setBusy(null);
           setSttFailures((n) => n + 1);
           setError("I couldn't hear anything. Please try again, or type your answer.");
           return;
         }
         turn.current = { mode: "tap", speechEnd: tapEnd, transcriptAt: performance.now() };
-        await send(heard);
+        await submit(heard.transcript, heard.confidence);
       } catch (err) {
         setBusy(null);
         fail(err, "Something went wrong with the recording. Please try again, or type your answer.");
@@ -409,6 +414,38 @@ export default function CallScreen({ apiKey, onUnauthorized, onOpenPrescreen, st
   };
 
   sendRef.current = send;
+
+  const clearReview = () => {
+    if (reviewTimer.current) clearTimeout(reviewTimer.current);
+    reviewTimer.current = null;
+    setReview(null);
+  };
+  /** A tap-to-talk or typed answer: sent at once, or shown for two seconds first. */
+  const submit = (said, confidence = null) => {
+    const { review: show, why } = reviewReason(said, confidence);
+    if (!show || !call || call.done) return send(said);
+    turn.current = null;               // the pause is the caller's, so this turn's timing is not reported
+    setBusy(null);
+    setText("");
+    setReview({ text: said.trim(), why });
+    reviewTimer.current = setTimeout(() => {
+      reviewTimer.current = null;
+      setReview(null);
+      sendRef.current?.(said);
+    }, REVIEW_MS);
+    return undefined;
+  };
+  const sendReview = () => {
+    const held = review;
+    clearReview();
+    if (held) send(held.text);
+  };
+  const editReview = () => {           // back into the box, to correct and send by hand
+    const held = review;
+    clearReview();
+    if (held) setText(held.text);
+    inputRef.current?.focus();
+  };
   const orbState = hearing ? "hearing" : busy === "speaking" ? "speaking"
     : ["thinking", "starting", "transcribing"].includes(busy) ? "thinking"
       : live || busy === "listening" ? "listening" : "idle";
@@ -419,6 +456,7 @@ export default function CallScreen({ apiKey, onUnauthorized, onOpenPrescreen, st
     stopSpeaking();
     recorder.current?.cancel();
     recorder.current = null;
+    clearReview();
     setCall(null);
     setMessages([]);
     setBusy(null);
@@ -676,11 +714,23 @@ export default function CallScreen({ apiKey, onUnauthorized, onOpenPrescreen, st
         )}
         {voiceNote && <p className="muted small call-note">{voiceNote}</p>}
 
+        {review ? (
+          <div className="review-bar" role="status" aria-live="polite">
+            <span className="review-label">{reviewLabel(review.why)}</span>
+            <strong className="review-text">{review.text}</strong>
+            <span className="review-actions">
+              <button type="button" className="btn" onClick={editReview}>Edit</button>
+              <button type="button" className="btn primary" onClick={sendReview}>Send</button>
+            </span>
+            <span className="review-timer" aria-hidden="true" />
+          </div>
+        ) : null}
         <form
           className="composer"
           onSubmit={(e) => {
             e.preventDefault();
-            send(text);
+            if (review) sendReview();
+            else submit(text);
           }}
         >
           <input

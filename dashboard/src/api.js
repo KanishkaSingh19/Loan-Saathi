@@ -126,6 +126,21 @@ export async function transcribe(key, wavBlob, language = "hi") {
   return (await res.json()).transcript || "";
 }
 
+/**
+ * Like transcribe(), with the speech service's confidence (0 to 1) when it reports one, else null.
+ * @returns {Promise<{ transcript: string, confidence: number | null }>}
+ */
+export async function transcribeDetailed(key, wavBlob, language = "hi") {
+  const form = new FormData();
+  form.append("audio_file", wavBlob, "speech.wav");
+  form.append("language_code", language === "en" ? "en-IN" : "hi-IN");
+  const res = await fetch(`${API_BASE}/v1/stt`, { method: "POST", headers: authHeaders(key), body: form });
+  if (res.status === 401) throw new Unauthorized();
+  if (!res.ok) throw new Error(await errorText(res));
+  const data = await res.json();
+  return { transcript: data.transcript || "", confidence: typeof data.confidence === "number" ? data.confidence : null };
+}
+
 export async function speak(key, text, lang = "hi") {
   const res = await postJson(key, "/v1/tts", { text: text.slice(0, 5000), language: lang === "en" ? "en-IN" : "hi-en" });
   if (!res.ok) throw new Error(await errorText(res));
