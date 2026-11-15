@@ -239,6 +239,7 @@ portable placeholders. A caller can say "save mat karo" (don't save); saved call
 | `PATCH /v1/advisor-cases/{case_id}` | staff | Move a case: open → in review → closed (a name is required) |
 | `POST /v1/advisor-digest` | staff | Daily summary of open cases to the webhook |
 | `GET /v1/evaluation` | staff | Evaluation Lab evidence |
+| `GET /v1/budget` | staff | Today's calls to each provider, the per-call cap, the public limits |
 | `GET /v1/audit` | staff | Decision audit log |
 | `POST /v1/admin/purge` | staff | Retention purge |
 | `POST /v1/metrics/latency` | caller or staff | Browser turn timings |

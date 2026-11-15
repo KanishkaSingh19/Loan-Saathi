@@ -6,6 +6,7 @@ import time
 
 import httpx
 
+import budget
 import llm as llm_mod
 import normalize as norm
 import pii
@@ -79,6 +80,10 @@ async def _llm(s, env, purpose, system, user, schema):
         s.setdefault("llm_trail", []).append({"ts": round(time.time(), 3), "state": s["state"], "purpose": purpose,
                                               "provider": "fallback", "ms": 0, "why": "one LLM call per turn"})
         raise llm_mod.LLMUnavailable("one LLM call per turn")
+    if not budget.spend(s, "llm"):  # this call's language-model budget is used up: the parser answers
+        s.setdefault("llm_trail", []).append({"ts": round(time.time(), 3), "state": s["state"], "purpose": purpose,
+                                              "provider": "fallback", "ms": 0, "why": "call budget reached"})
+        raise llm_mod.LLMUnavailable("call budget reached")
     s["_llm_used_this_turn"] = True
     t0 = time.monotonic()
     entry = {"ts": round(time.time(), 3), "state": s["state"], "purpose": purpose}
@@ -97,6 +102,7 @@ async def _llm(s, env, purpose, system, user, schema):
         raise
     s.setdefault("llm_trail", []).append({**entry, "provider": provider,
                                           "ms": round((time.monotonic() - t0) * 1000)})
+    budget.record(str(provider).split(":")[0])
     return out, provider
 
 

@@ -45,6 +45,11 @@ SAY = {
     "repeat_short": {"hi": "Kya aap apni {label} phir se bata sakte hain? ", "en": "Could you repeat your {label}? "},
     "repeat": {"hi": "Kya aap apni {label} phir se bata sakte hain? Jaise '40 hazaar' ya '₹40,000'.",
                "en": "Could you repeat your {label}? For example, '40 thousand' or '₹40,000'."},
+    "budget_reached": {"hi": "Yeh call kaafi lambi ho gayi hai, isliye main ise yahin rok raha hoon. Aapki koi galti "
+                             "nahi hai.",
+                       "en": "This call has run very long, so I'll stop it here. That's not your fault."},
+    "refund_note": {"hi": " Yeh call aaj ki limit mein nahi gini jaayegi.",
+                    "en": " This call won't count against today's limit."},
     "glitch": {"hi": "Maaf kijiye, mere taraf kuch gadbad hui. Kya aap apni pichhli baat phir se bata sakte hain?",
                "en": "Sorry, something went wrong on my side. Could you say that again?"},
     "low_emi_noted": {"hi": "Theek hai, EMI kam rakhni hai. Result ke baad main kam EMI wale vikalp dikhaunga. ",

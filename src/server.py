@@ -45,6 +45,7 @@ for _stream in (sys.stdout, sys.stderr):
 
 import advisor  # noqa: E402
 import assessment  # noqa: E402
+import budget  # noqa: E402
 import converse  # noqa: E402
 import evaluation  # noqa: E402
 import llm as llm_mod  # noqa: E402
@@ -293,6 +294,37 @@ def _limited(bucket, who):
         return True
     q.append(now)
     return False
+
+
+def _refund_call(s, why):
+    """Give a public call back to its network's daily limit: it failed because of a speech provider or our own
+    server, not the caller. Once per call. True when a call was given back."""
+    if not s or s.get("refunded") or not s.get("_ip"):
+        return False
+    for bucket, who in (("call", s["_ip"]), ("call_total", "all")):
+        q = _HITS.get((bucket, who))
+        if q:
+            q.pop()
+    s["refunded"] = why
+    budget.note("calls_refunded")
+    print(f"[call {s['id']}] not counted against the daily limit: {why}", flush=True)
+    return True
+
+
+REFUND_NOTE = " This call won't count against today's limit."
+
+
+def _provider_failed(owner, detail):
+    """A 502 for a speech provider failure; the caller is told their call is not counted (when it was theirs)."""
+    refunded = _refund_call(owner, detail) or bool(owner and owner.get("refunded"))
+    return HTTPException(status_code=502, detail=detail + (REFUND_NOTE if refunded else ""))
+
+
+def _spend(owner, kind):
+    """Count one speech call against the caller's own call (staff tools have no call and no cap)."""
+    if owner is not None and not budget.spend(owner, kind):
+        raise HTTPException(status_code=429, detail="This call has used up its voice budget. Saathi will end the "
+                                                    "call and offer a loan advisor.")
 
 
 def _client_ip(headers, client):
@@ -1127,6 +1159,20 @@ def study_report_csv(x_webhook_key: str = Header(default="")):
                     headers={"Content-Disposition": "attachment; filename=loan-saathi-study.csv"})
 
 
+@app.get("/v1/budget")
+def budget_usage(x_webhook_key: str = Header(default="")):
+    """Staff only: today's calls to each provider, the per-call cap, and the public limits. A running tally kept
+    in memory (it restarts with the server), to spot a spike; not a billing record."""
+    _check_key(x_webhook_key)
+    return {"call_budget": {"per_call": budget.CALL_BUDGET, "applies_to": list(budget.KINDS),
+                            "note": "Each web call may make this many speech-to-text, text-to-speech and "
+                                    "language-model calls; at the cap the call ends with an advisor offer."},
+            "today": budget.usage_today(),
+            "public_limits": {"calls_per_network_per_day": RATE["call"][0], "calls_per_day": RATE["call_total"][0],
+                              "calls_counted_today": len(_HITS.get(("call_total", "all"), ()))},
+            "tts_cache": dict(tts_cache.STATS)}
+
+
 @app.get("/v1/evaluation")
 def evaluation_evidence(x_webhook_key: str = Header(default="")):
     """The Evaluation Lab: model metrics from models/*.json, safeguards checked against the code, and the
@@ -1175,6 +1221,10 @@ async def run_turn(s, text, action, defer, channel="web-call"):
             json.dumps(applicant, ensure_ascii=False), json.dumps({**result, "details": details}, ensure_ascii=False)))
         print(f"[{channel} {s['id']} -> prescreen {pid}] {result['decision']} band={result['risk_band']}", flush=True)
 
+    if budget.exhausted(s) and s["state"] not in converse.FINISHED and not s.get("ended_for_budget"):
+        budget.note("calls_ended_for_budget")
+        print(f"[{channel} {s['id']}] ended: call budget reached ({budget.used(s)})", flush=True)
+        return converse.end_for_budget(s)
     try:
         return await converse.turn(s, text, decide, build_applicant, save, GEMINI_API_KEY, GEMINI_MODEL,
                                    action=action, assess=scoring.score, safety=assessment.safety_pre,
@@ -1185,6 +1235,8 @@ async def run_turn(s, text, action, defer, channel="web-call"):
     except Exception as e:  # noqa: BLE001  (never show a stack trace to the applicant)
         print(f"[{channel} {s['id']}] turn failed: {type(e).__name__}: {e}", flush=True)
         reply = converse.SAY["glitch"][s["lang"]]
+        if _refund_call(s, f"server error: {type(e).__name__}"):  # our failure, not the caller's
+            reply += converse.SAY["refund_note"][s["lang"]]
         s["history"].append(("Saathi", reply))
         return reply
 
@@ -1210,6 +1262,8 @@ async def converse_turn(body: ConverseRequest, request: Request, tasks: Backgrou
             info = {"participant": body.participant or "anon", "persona": body.persona,
                     "synthetic": body.synthetic}
         s, reply = converse.start(body.language, study=info, consent=body.consent or bool(info))
+        if role != "staff":
+            s["_ip"] = ip  # kept in memory only, to give the call back to the daily limit if we fail it
         if body.action.startswith("prefill:") and body.text:  # a landing-page chip: an answer like any other
             reply = converse.prefill(s, body.action[len("prefill:"):], body.text, reply) or reply
         token = secrets.token_urlsafe(24)
@@ -1236,11 +1290,13 @@ async def speech_to_text(
     output_format: str = Form(default="transcribe", alias="format"),
     x_webhook_key: str = Header(default=""),
 ):
-    _need_call(request, x_webhook_key, "speech")
+    _, owner = _need_call(request, x_webhook_key, "speech")
     _check_speech_api(GNANI_STT_API_KEY)
     audio = await audio_file.read()
     if not audio:
         raise HTTPException(status_code=400, detail="audio_file must not be empty")
+    _spend(owner, "stt")
+    budget.record("gnani_stt")
     try:
         async with httpx.AsyncClient(timeout=65.0) as client:
             upstream = await client.post(
@@ -1254,16 +1310,16 @@ async def speech_to_text(
                 )},
             )
     except httpx.RequestError as exc:
-        raise HTTPException(status_code=502, detail="Gnani STT request failed") from exc
+        raise _provider_failed(owner, "Gnani STT request failed.") from exc
     if not upstream.is_success:
-        raise HTTPException(status_code=502, detail=f"Gnani STT returned HTTP {upstream.status_code}")
+        raise _provider_failed(owner, f"Gnani STT returned HTTP {upstream.status_code}.")
     try:
         result = upstream.json()
     except ValueError as exc:
-        raise HTTPException(status_code=502, detail="Gnani STT returned invalid JSON") from exc
+        raise _provider_failed(owner, "Gnani STT returned invalid JSON.") from exc
     if (not isinstance(result, dict) or result.get("success") is not True
             or not isinstance(result.get("transcript"), str)):
-        raise HTTPException(status_code=502, detail="Gnani STT response did not contain a transcript")
+        raise _provider_failed(owner, "Gnani STT response did not contain a transcript.")
     return result
 
 
@@ -1295,21 +1351,23 @@ async def _tts_turn():
 
 @app.post("/v1/tts")
 async def text_to_speech(body: SpeechRequest, request: Request, x_webhook_key: str = Header(default="")):
-    _need_call(request, x_webhook_key, "speech")
+    _, owner = _need_call(request, x_webhook_key, "speech")
     _check_speech_api(GNANI_TTS_API_KEY)
+    _spend(owner, "tts")
+    budget.record("gnani_tts")
     await _tts_turn()
     try:
         async with httpx.AsyncClient(timeout=65.0) as client:
             upstream = await client.post(GNANI_TTS_URL, headers={"X-API-Key-ID": GNANI_TTS_API_KEY},
                                          json=_tts_payload(body))
     except httpx.RequestError as exc:
-        raise HTTPException(status_code=502, detail="Gnani TTS request failed") from exc
+        raise _provider_failed(owner, "Gnani TTS request failed.") from exc
     finally:
         _TTS_LOCK.release()
     if not upstream.is_success:
-        raise HTTPException(status_code=502, detail=f"Gnani TTS returned HTTP {upstream.status_code}")
+        raise _provider_failed(owner, f"Gnani TTS returned HTTP {upstream.status_code}.")
     if not upstream.content:
-        raise HTTPException(status_code=502, detail="Gnani TTS returned empty audio")
+        raise _provider_failed(owner, "Gnani TTS returned empty audio.")
     return Response(
         content=upstream.content,
         media_type=upstream.headers.get("content-type", "audio/wav"),
@@ -1320,17 +1378,20 @@ async def text_to_speech(body: SpeechRequest, request: Request, x_webhook_key: s
 async def text_to_speech_stream(body: SpeechRequest, request: Request, x_webhook_key: str = Header(default="")):
     """The reply as raw 16-bit mono PCM (24 kHz), streamed as Gnani produces it (TTS over SSE), so the
     browser starts speaking before the whole reply is synthesised."""
-    _need_call(request, x_webhook_key, "speech")
+    _, owner = _need_call(request, x_webhook_key, "speech")
     payload = _tts_payload(body, container="raw", rate=STREAM_RATE)
     # A line said before (a pre-generated clip, or live output kept by tts_cache) is played without the speech
     # service: same text as spoken, language, voice, model, speed and rate, or it is not a match.
     cache_key = tts_cache.key(payload["text"], body.language, body.voice, body.model, body.speed, STREAM_RATE)
     cached, where = tts_cache.lookup(cache_key)
     if cached:
+        budget.record("tts_cache")  # no provider call, so nothing is spent from the call's budget
         return Response(content=cached, media_type=f"audio/L16; rate={STREAM_RATE}; channels=1",
                         headers={"X-Sample-Rate": str(STREAM_RATE), "Cache-Control": "no-store",
                                  "X-TTS-Cache": where})
     _check_speech_api(GNANI_TTS_API_KEY)
+    _spend(owner, "tts")
+    budget.record("gnani_tts")
     await _tts_turn()
     client = httpx.AsyncClient(timeout=httpx.Timeout(65.0, connect=10.0))
     try:
@@ -1339,12 +1400,12 @@ async def text_to_speech_stream(body: SpeechRequest, request: Request, x_webhook
     except httpx.RequestError as exc:
         await client.aclose()
         _TTS_LOCK.release()
-        raise HTTPException(status_code=502, detail="Gnani TTS request failed") from exc
+        raise _provider_failed(owner, "Gnani TTS request failed.") from exc
     if not upstream.is_success:
         await upstream.aclose()
         await client.aclose()
         _TTS_LOCK.release()
-        raise HTTPException(status_code=502, detail=f"Gnani TTS returned HTTP {upstream.status_code}")
+        raise _provider_failed(owner, f"Gnani TTS returned HTTP {upstream.status_code}.")
 
     async def pcm():
         carry = b""
@@ -1403,6 +1464,7 @@ async def speech_to_text_stream(ws: WebSocket):
         return await refuse("Send {\"key\", \"language\"} first.")
     if not WEBHOOK_KEY or WEBHOOK_KEY.startswith("replace-with"):
         return await refuse("server not configured: set WEBHOOK_KEY", 1011)
+    owned = None
     if not _is_staff(hello.get("key")):
         owned = PUBLIC_CALLS and _owned_session(str(hello.get("session") or ""), str(hello.get("token") or ""))
         if not owned:
@@ -1420,7 +1482,9 @@ async def speech_to_text_stream(ws: WebSocket):
                                             max_size=2**20)
     except Exception as e:  # noqa: BLE001
         print(f"[stt stream] connect failed: {type(e).__name__}", flush=True)
-        return await refuse("Live speech recognition is unavailable right now.", 1011)
+        refunded = _refund_call(owned or None, "live speech recognition unavailable")
+        return await refuse("Live speech recognition is unavailable right now." + (REFUND_NOTE if refunded else ""),
+                            1011)
 
     async def to_gnani():
         buf = b""
@@ -1443,6 +1507,11 @@ async def speech_to_text_stream(ws: WebSocket):
     async def to_browser():
         async for m in upstream:
             if isinstance(m, str):
+                if '"transcript"' in m:  # one finished utterance = one speech-to-text call of this call's budget
+                    budget.record("gnani_stt")
+                    if owned and not budget.spend(owned, "stt"):
+                        await ws.send_json({"type": "error", "message": "This call has used up its voice budget."})
+                        return
                 await ws.send_text(m)
 
     tasks = [asyncio.create_task(to_gnani()), asyncio.create_task(to_browser())]

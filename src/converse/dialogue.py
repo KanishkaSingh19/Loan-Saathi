@@ -116,6 +116,24 @@ NEW_CALL = re.compile(r"\b(new (call|check)|start (again|over)|naya (check|call)
                       r"phir se shuru|shuru se)\b|नया|दोबारा शुरू", re.I)
 
 
+def end_for_budget(s):
+    """The call has used up its spend budget (src/budget.py): end it politely and say what the caller can still
+    do. Nothing is assessed; an advisor is offered, never called on the caller's behalf."""
+    s["history"].append(("Caller", "[call budget reached]"))
+    s["ended_for_budget"] = True
+    if s["state"] not in FINISHED:
+        # No state may jump straight to COMPLETED while answers are being collected, so the call leaves through
+        # error recovery, the state for "something went wrong", which may end a call.
+        if COMPLETED not in TRANSITIONS[s["state"]]:
+            transition(s, RECOVERY, "call budget reached")
+        transition(s, COMPLETED, "call budget reached")
+    s["asking"] = "done"
+    s["pending"] = []
+    reply = SAY["budget_reached"][s["lang"]] + _after_options(s)
+    s["history"].append(("Saathi", reply))
+    return reply
+
+
 def _can_reopen_what_if(s, simulator):
     return s["state"] == COMPLETED and bool(s.get("result")) and bool(s.get("applicant")) and bool(simulator)
 

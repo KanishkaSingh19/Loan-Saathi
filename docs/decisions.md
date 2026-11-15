@@ -212,6 +212,19 @@ plan. A free service sleeps after 15 idle minutes, so the dashboard is also a st
 (`loan-saathi-web`), which loads at once and pings `/health` on load to wake the API. `/dashboard/` on the API
 still works. See `deploy/DEPLOY.md`.
 
+### 26. A call has a spend budget, and a call we fail is not counted
+**Decision.** Each web call may make `CALL_BUDGET` (default 60) speech-to-text, text-to-speech and language-model
+calls (`src/budget.py`); a normal call needs about 13 of each. At the cap Saathi ends the call politely and offers
+a loan advisor: nothing is assessed and no advisor is called for the caller. The call leaves through error
+recovery, because no state may jump from collecting answers straight to completed. `GET /v1/budget` (staff only)
+shows today's calls to each provider; it is an in-memory tally that restarts with the server, not a billing
+record. A clip played from the audio cache spends nothing.
+**A failed call is given back.** When a public call fails because of a speech provider (a 502 from Gnani) or our
+own server (an exception in a turn), it is removed once from that network's daily limit
+(`PUBLIC_CALLS_PER_IP_DAY`) and the caller is told. A language model failing is not a failed call: the parser
+answers. The caller's address is held in memory only for this and is never stored with the call.
+**Enforced.** `tests/test_budget.py`.
+
 ## Open questions
 - Devanagari number words for years and hundreds ("पंद्रह साल से", "बारह सौ") are not parsed (held-out misses).
 - No figures from real first-time borrowers yet: every measurement above is scripted or synthetic.
