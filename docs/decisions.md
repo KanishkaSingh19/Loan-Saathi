@@ -188,6 +188,22 @@ Tests and the parser benchmark set `GROQ_DISABLED=1` (an empty key can't do it o
 the variable for child processes and the key in `.env` returned). Live-LLM runs are opt-in
 (`LIVE_LLM_TESTS=1`, `bench_latency.py`).
 
+### 25. Seeded speech-to-text errors: caught, or stored silently?
+**Context.** A speech service can return a valid but wrong number ("forty" for "fourteen", "hazaar" for "lakh", a
+missing zero). The extraction benchmark can't see that: the parser reads the wrong words correctly.
+**Decision.** `tests/seeded_errors.json` holds 50 hand-written mistakes of five kinds and 30 clean controls, half
+dev and half held-out; `src/bench_seeded_errors.py` types what was "heard" into the real conversation code and
+counts whether the wrong value was read back, refused, read correctly anyway, or stored without a question. The
+checks were tuned on the dev half only: a read-back for sound-alike Hindi numbers, for -teen/-ty words in periods
+and ages, for a figure heard in pieces, for amounts below `amounts.*.read_back_below` in `config/policy.yaml`, and
+for a debt smaller than one EMI.
+**Measured.** `reports/seeded_errors.json`: before the checks 9/25 on dev and 9/25 on held-out; after, 23/25 on dev
+and 21/25 on held-out. Clean answers questioned: 2/15 on dev, 1/15 on held-out (1/15 and 0/15 before).
+**Trade-off.** Every extra read-back costs a caller one "haan". The mistakes still stored silently are ones no
+single answer reveals ("15,000" for "1,50,000"); the final "here's what I understood" card is the last line of
+defence for those. The cases are not recordings, so this says which mistakes are caught, not how often they
+happen. **Enforced.** `tests/test_seeded_errors.py`.
+
 ## Deployment
 
 ### 21. Free hosting, honest limits

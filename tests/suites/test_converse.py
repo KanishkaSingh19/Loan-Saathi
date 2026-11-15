@@ -58,7 +58,9 @@ assert t["asking"] == "loan_amount" and "Loan Saathi" in t["reply"], t
 sid = t["session_id"]
 t = say(sid, "pata nahi")                       # unclear: asked again
 assert t["asking"] == "loan_amount" and t["reply"].startswith("Maaf"), t
-t = say(sid, "pachas hazaar")
+t = say(sid, "pachas hazaar")                   # "pachas" sounds like "pandrah": read back before it is stored
+assert "loan_amount" not in t["answers"] and t["pending"]["value"] == 50000, t
+t = say(sid, "haan")
 assert t["answers"]["loan_amount"] == 50000 and t["asking"] == "tenure_months", t
 t = say(sid, "pata nahi, aap bataiye")             # no tenure: the affordability rule picks one
 assert t["asking"] == "monthly_income" and "tenure_months" in t["skipped"], t
@@ -122,7 +124,7 @@ converse._gemini = fake([
     {"answers": [A("other_loans_emi", "3000", "teen hazaar"),
                  A("age", "45", "45 saal")],  # invented: the caller never said it -> dropped
      "asking": "other_loans_outstanding", "reply": "Aur kitna baaki hai?", "language": "hi"},
-    {"answers": [A("other_loans_outstanding", "50000", "pachas hazaar baaki")], "asking": "housing",
+    {"answers": [A("other_loans_outstanding", "50000", "50 hazaar baaki")], "asking": "housing",
      "reply": "Aur ghar?", "language": "hi"},
     {"answers": [A("housing", "own house", "apna ghar")],  # quote not in "kiraye pe" -> dropped
      "asking": "age", "reply": "Umar?", "language": "hi"},
@@ -143,7 +145,7 @@ assert t["answers"]["years_in_work"] == 5 and t["llm"] == "fallback", t
 t = say(sid, "haan ek loan hai")
 t = say(sid, "teen hazaar")
 assert "age" not in t["answers"], "an answer Gemini could not quote must be dropped"
-t = say(sid, "pachas hazaar baaki hai")
+t = say(sid, "50 hazaar baaki hai")  # digits: "pachas" would be read back (sounds like "pandrah")
 t = say(sid, "kiraye pe")
 assert t["answers"]["housing"] == "kiraye pe", t  # our parser on the real words, not Gemini's "own house"
 t = say(sid, "32")

@@ -32,10 +32,12 @@ age:
 amounts:
   # Rupee limits per answer: below `min` is refused; above `read_back_above` Saathi confirms before
   # storing; above `refuse_above` it is refused as implausible. null means no read-back threshold.
-  loan_amount: {min: 1000, read_back_above: 5000000, refuse_above: 100000000}
-  monthly_income: {min: 1000, read_back_above: 500000, refuse_above: 10000000}
-  other_loans_emi: {min: 0, read_back_above: null, refuse_above: 10000000}
-  other_loans_outstanding: {min: 0, read_back_above: null, refuse_above: 1000000000}
+  # `read_back_below`: an answer under it is unusual enough to confirm first ("₹5,000, is that right?"): a
+  # dropped zero or "hazaar" heard for "lakh" is likelier than so small an amount (tests/seeded_errors.json).
+  loan_amount: {min: 1000, read_back_below: 10000, read_back_above: 5000000, refuse_above: 100000000}
+  monthly_income: {min: 1000, read_back_below: 5000, read_back_above: 500000, refuse_above: 10000000}
+  other_loans_emi: {min: 0, read_back_below: 500, read_back_above: null, refuse_above: 10000000}
+  other_loans_outstanding: {min: 0, read_back_below: null, read_back_above: null, refuse_above: 1000000000}
 
 counts:
   # How many loans (running now, or taken in the past): above this Saathi reads the number back before storing

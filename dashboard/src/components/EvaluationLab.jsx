@@ -197,6 +197,20 @@ function Measurements({ m, nm }) {
             </dd>
           </div>
         ))}
+        {[["dev", "Seeded STT errors caught (dev half)"], ["heldout", "Seeded STT errors caught (held-out half)"]].map(([k, label]) => {
+          const s = m.seeded_errors?.splits?.[k];
+          return (
+            <div className="ev-metric" key={k}>
+              <dt>{label}</dt>
+              <dd>
+                {s ? <strong>{s.detected} of {s.error_cases}</strong> : <span className="muted">{nm}</span>}
+                {s ? <small>{s.caught} read back or refused, {s.recovered} read correctly, {s.silent} stored without a
+                  question. Clean answers questioned: {s.false_flags} of {s.controls}.</small> : null}
+                {s ? <small className="ev-source">{m.seeded_errors.source}</small> : null}
+              </dd>
+            </div>
+          );
+        })}
         <div className="ev-metric">
           <dt>Real first-time borrowers</dt>
           <dd><span className="muted">{nm}</span><small>{m.real_users.note}</small></dd>
@@ -217,6 +231,29 @@ function Measurements({ m, nm }) {
               ))}
             </tbody>
           </table>
+        </details>
+      ) : null}
+      {m.seeded_errors ? (
+        <details className="ev-details">
+          <summary>Seeded speech-to-text errors, by kind</summary>
+          <table className="ev-table">
+            <thead><tr><th scope="col">Kind of mistake</th><th scope="col">Dev: caught or read right</th>
+              <th scope="col">Held-out: caught or read right</th></tr></thead>
+            <tbody>
+              {Object.keys(m.seeded_errors.splits.dev.by_kind).map((kind) => (
+                <tr key={kind}>
+                  <th scope="row">{kind}</th>
+                  {["dev", "heldout"].map((k) => {
+                    const v = m.seeded_errors.splits[k].by_kind[kind];
+                    return <td key={k}>{v ? `${v.caught + v.recovered} / ${v.cases}` : "–"}</td>;
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="muted small">Hand-written mistakes typed into the real conversation code, not recordings: they
+            show which mistakes are caught, not how often a speech service makes them. The held-out half is never
+            tuned on.</p>
         </details>
       ) : null}
       <p className="muted small">{ex.about}</p>

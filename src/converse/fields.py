@@ -78,7 +78,22 @@ MAX_CORRECTIONS = 6
 
 # (minimum, read back above, refuse above), from config/policy.yaml
 LIMITS = dict(POLICY["limits"])
-COUNT_READ_BACK = POLICY["count_read_back_above"]  # loan counts above this are read back before they are stored
+# Below these a rupee answer is read back before it is stored (config/policy.yaml, amounts.*.read_back_below): a
+# dropped zero or "hazaar" heard for "lakh" lands here far more often than a real answer does.
+READ_BACK_BELOW = dict(POLICY["read_back_below"])
+# Hindi number words that speech-to-text confuses with each other (pandrah / pachaas / pachees, saat / saath):
+# read back like the English -teen / -ty words (norm.TEEN_TY).
+SOUNDALIKE = re.compile(r"\b(pandrah|pandra|pachaas|pachas|pachees|pachis|pacchis|saat|saath|sath)\b|"
+                        r"पंद्रह|पचास|पच्चीस|सात|साठ", re.I)
+# One figure heard in pieces: "1 50,000", "2 50 000", "25 000", "4 500" (no scale or time word after it).
+SPLIT_FIGURE = re.compile(r"(?<![\d,.₹])(\d{1,2})\s+(\d{2,3}(?:[ ,]\d{3})*)(?![\d,.])"
+                          r"(?!\s*(?:lakhs?|lacs?|hazaar|hazar|thousand|crores?|k\b|sau|hundred|saal|sal\b|years?|"
+                          r"mahine|mahina|months?|लाख|हज़ार|हजार|साल|महीने))", re.I)
+# A scaled amount with a bare one- or two-digit number after it: "1 lakh 50" (meant 1.5 lakh?).
+SCALED_THEN_BARE = re.compile(r"(?:lakhs?|lacs?|hazaar|hazar|thousand|लाख|हज़ार|हजार)\s+\d{1,2}(?![\d,.])"
+                              r"(?!\s*(?:lakhs?|lacs?|hazaar|hazar|thousand|sau|hundred|k\b|saal|sal\b|years?|"
+                              r"mahine|mahina|months?|लाख|हज़ार|हजार|सौ|साल|महीने))", re.I)
+COUNT_READ_BACK =POLICY["count_read_back_above"]  # loan counts above this are read back before they are stored
 TENURE_RANGE = (POLICY["tenure_min"], POLICY["tenure_max"])
 AGE_RANGE = (POLICY["age_min"], POLICY["age_max"])
 

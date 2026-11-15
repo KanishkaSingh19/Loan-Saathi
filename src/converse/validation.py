@@ -7,7 +7,8 @@ import normalize as norm
 from scoring import inr
 
 from .settings import ASK_HISTORY, ASK_LOAN_PURPOSE, PARENT, PROBES, PURPOSE_FIRST, RULE_FIELDS, SHORT_CALL
-from .fields import (AGE_RANGE, AMOUNT_SPAN, CLAUSES, DONT_KNOW, FILLER, FIRST_TIME, COUNT_READ_BACK, FREE_TEXT, HISTORY, HISTORY_FLAGS, HOUSING_WORDS, KEYS, LIMITS,
+from .fields import (AGE_RANGE, AMOUNT_SPAN, CLAUSES, DONT_KNOW, FILLER, FIRST_TIME, COUNT_READ_BACK, FREE_TEXT, HISTORY,
+    READ_BACK_BELOW, SCALED_THEN_BARE, SOUNDALIKE, SPLIT_FIGURE, HISTORY_FLAGS, HOUSING_WORDS, KEYS, LIMITS,
     MENTIONS, MONEY, NUMERIC, TENURE_PHRASE, TENURE_RANGE)
 
 
@@ -148,6 +149,13 @@ def check(s, key, raw, words):
         for a in strong:
             if all(abs(a["value"] - d) > 0.5 for d in distinct):
                 distinct.append(a["value"])
+        # One figure heard in pieces ("2 50 000", "4 500"): offer it put back together, rather than asking
+        # "2 or 50?".
+        pieces = SPLIT_FIGURE.search(TENURE_PHRASE.sub(" ", str(words)))
+        if pieces:
+            joined = float(re.sub(r"\D", "", pieces.group(1) + pieces.group(2)))
+            if LIMITS[key][0] <= joined <= LIMITS[key][2]:
+                return ("confirm", joined, "number")
         if len(distinct) > 1:
             return ("choose", distinct[:2])
         n = valid(key, raw)
@@ -170,6 +178,16 @@ def check(s, key, raw, words):
             return ("invalid", "too_large", n)
         if norm.TEEN_TY.search(words) or (soft and n > soft):
             return ("confirm", n, "number")
+        # Speech-to-text slips that give a valid but wrong number (tests/seeded_errors.json): sound-alike Hindi
+        # words, a figure heard in pieces, an amount too small to be likely, a debt smaller than one EMI.
+        if SOUNDALIKE.search(words) or SCALED_THEN_BARE.search(str(words)):
+            return ("confirm", n, "number")
+        low = READ_BACK_BELOW.get(key)
+        if low and n < low and key not in s["literal_ok"]:
+            return ("confirm", n, "number")
+        emi = (s.get("answers") or {}).get("other_loans_emi")
+        if key == "other_loans_outstanding" and emi and 0 < n < emi:
+            return ("confirm", n, "number")
         return ("ok", n)
     if key == "tenure_months":
         n = norm.months(raw)
@@ -183,11 +201,15 @@ def check(s, key, raw, words):
             return ("invalid", "tenure_range", n)
         if own is not None and own != n:
             return ("confirm", n, "number")
+        if norm.TEEN_TY.search(str(words)) or SOUNDALIKE.search(str(words)):
+            return ("confirm", n, "number")  # "thirteen months" or thirty? "pandrah mahine" or pachaas?
         return ("ok", n)
     if key == "age":
         n = norm.number(raw)
         if n is not None and not AGE_RANGE[0] <= n <= AGE_RANGE[1]:
             return ("invalid", "age_range", n)
+        if n is not None and (norm.TEEN_TY.search(str(words)) or SOUNDALIKE.search(str(words))):
+            return ("confirm", int(n), "number")  # "nineteen" or ninety? "pachees" or pachaas?
     if key == "loan_purpose":
         # Only words that name or describe a purpose are stored, whoever read them (our parser or an LLM).
         plain = s.get("asking") == "loan_purpose"

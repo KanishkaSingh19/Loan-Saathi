@@ -427,7 +427,11 @@ def measurements(live=None):
     cases_file = ROOT / "tests" / "extraction_cases.json"
     extraction["about"] = (json.loads(cases_file.read_text(encoding="utf-8"))["about"]
                            if cases_file.exists() else "")
-    return {"latency": latency, "extraction": extraction,
+    seeded = _report("seeded_errors.json")
+    if seeded:  # seeded speech-to-text mistakes: caught or stored silently? (src/bench_seeded_errors.py)
+        seeded = {"ts": seeded["ts"], "method": seeded["method"], "source": "reports/seeded_errors.json",
+                  "cases": seeded["source"], "splits": seeded["splits"]}
+    return {"latency": latency, "extraction": extraction, "seeded_errors": seeded,
             "real_users": _missing("No study with real first-time borrowers has been run yet (STUDY.md has the kit).")}
 
 

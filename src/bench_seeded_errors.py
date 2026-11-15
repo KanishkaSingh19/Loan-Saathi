@@ -25,15 +25,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
-os.environ.update(WEBHOOK_KEY="seeded-key", DATABASE_URL="", GEMINI_API_KEY="", GROQ_DISABLED="1",
-                  ADVISOR_WEBHOOK_URL="", TTS_CACHE="0", DB_PATH=str(Path(tempfile.mkdtemp()) / "seeded.db"))
+# setdefault, not update: a test may import this after the server is configured with its own key and database.
+os.environ.setdefault("WEBHOOK_KEY", "seeded-key")
+os.environ.setdefault("DB_PATH", str(Path(tempfile.mkdtemp()) / "seeded.db"))
+os.environ.update(DATABASE_URL="", GEMINI_API_KEY="", GROQ_DISABLED="1", ADVISOR_WEBHOOK_URL="", TTS_CACHE="0")
 
 CASES = ROOT / "tests" / "seeded_errors.json"
 OUT = ROOT / "reports" / "seeded_errors.json"
-H = {"X-Webhook-Key": "seeded-key"}
 
 
-def run_case(client, cv, case):
+def run_case(client, cv, case, H):
     """One case -> "caught" | "recovered" | "silent" (errors), "clean" | "false_flag" | "wrong" (controls)."""
     t = client.post("/v1/converse", headers=H, json={"language": "hi", "consent": False}).json()
     s = cv.SESSIONS[t["session_id"]]
@@ -61,7 +62,9 @@ def score(cases=None):
     data = json.loads(CASES.read_text(encoding="utf-8"))
     cases = cases or data["cases"]
     client = TestClient(server.app)
-    rows = [{**{k: c[k] for k in ("id", "kind", "split", "field", "meant", "heard")}, "outcome": run_case(client, cv, c)}
+    key = {"X-Webhook-Key": server.WEBHOOK_KEY}
+    rows = [{**{k: c[k] for k in ("id", "kind", "split", "field", "meant", "heard")},
+             "outcome": run_case(client, cv, c, key)}
             for c in cases]
     out = {"method": __doc__.strip().split("\n\n")[1], "source": "tests/seeded_errors.json", "splits": {}}
     for split in ("dev", "heldout"):

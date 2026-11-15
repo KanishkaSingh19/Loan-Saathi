@@ -67,7 +67,7 @@ def load(path=None):
         "offer_flag_rate_above": _number(raw, "offer_check.flag_rate_above", 0.05, 1.0),
         "count_read_back_above": _number(raw, "counts.read_back_above", 1, 49, integer=True),
     }
-    limits = {}
+    limits, low = {}, {}
     for field in ("loan_amount", "monthly_income", "other_loans_emi", "other_loans_outstanding"):
         base = f"amounts.{field}"
         lo = _number(raw, f"{base}.min", 0, 1e12, integer=True)
@@ -76,7 +76,12 @@ def load(path=None):
         if not lo < refuse or (read_back is not None and not lo <= read_back <= refuse):
             raise PolicyError(f"config/policy.yaml: {base} needs min < read_back_above <= refuse_above")
         limits[field] = (lo, read_back, refuse)
+        below = _number(raw, f"{base}.read_back_below", 0, 1e12, integer=True, nullable=True)
+        if below is not None and not lo <= below <= (read_back if read_back is not None else refuse):
+            raise PolicyError(f"config/policy.yaml: {base}.read_back_below must be between min and read_back_above")
+        low[field] = below
     out["limits"] = limits
+    out["read_back_below"] = low
     if out["comfort_foir"] > out["max_foir"]:
         raise PolicyError("config/policy.yaml: affordability.comfort_foir can't be above max_foir")
     if out["tenure_min"] >= out["tenure_max"] or not out["tenure_min"] <= out["default_tenure"] <= out["tenure_max"]:

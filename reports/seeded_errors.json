@@ -1,15 +1,59 @@
 {
- "ts": 1794721243.211345,
+ "ts": 1794724432.0635545,
  "method": "    python -I -X utf8 src/bench_seeded_errors.py             # score tests/seeded_errors.json -> reports/",
  "source": "tests/seeded_errors.json",
  "splits": {
   "dev": {
    "error_cases": 25,
-   "caught": 7,
+   "caught": 21,
    "recovered": 2,
-   "silent": 16,
-   "detected": 9,
-   "detection_rate": 0.36,
+   "silent": 2,
+   "detected": 23,
+   "detection_rate": 0.92,
+   "controls": 15,
+   "false_flags": 2,
+   "wrong": 0,
+   "false_flag_rate": 0.133,
+   "by_kind": {
+    "dropped_zero": {
+     "cases": 5,
+     "caught": 4,
+     "recovered": 0,
+     "silent": 1
+    },
+    "hindi_soundalike": {
+     "cases": 5,
+     "caught": 5,
+     "recovered": 0,
+     "silent": 0
+    },
+    "lakh_hazaar": {
+     "cases": 5,
+     "caught": 4,
+     "recovered": 0,
+     "silent": 1
+    },
+    "split_number": {
+     "cases": 5,
+     "caught": 3,
+     "recovered": 2,
+     "silent": 0
+    },
+    "teen_ty": {
+     "cases": 5,
+     "caught": 5,
+     "recovered": 0,
+     "silent": 0
+    }
+   }
+  },
+  "heldout": {
+   "error_cases": 25,
+   "caught": 21,
+   "recovered": 0,
+   "silent": 4,
+   "detected": 21,
+   "detection_rate": 0.84,
    "controls": 15,
    "false_flags": 1,
    "wrong": 0,
@@ -17,77 +61,33 @@
    "by_kind": {
     "dropped_zero": {
      "cases": 5,
-     "caught": 0,
-     "recovered": 0,
-     "silent": 5
-    },
-    "hindi_soundalike": {
-     "cases": 5,
-     "caught": 1,
-     "recovered": 0,
-     "silent": 4
-    },
-    "lakh_hazaar": {
-     "cases": 5,
-     "caught": 1,
-     "recovered": 0,
-     "silent": 4
-    },
-    "split_number": {
-     "cases": 5,
-     "caught": 1,
-     "recovered": 2,
-     "silent": 2
-    },
-    "teen_ty": {
-     "cases": 5,
-     "caught": 4,
-     "recovered": 0,
-     "silent": 1
-    }
-   }
-  },
-  "heldout": {
-   "error_cases": 25,
-   "caught": 9,
-   "recovered": 0,
-   "silent": 16,
-   "detected": 9,
-   "detection_rate": 0.36,
-   "controls": 15,
-   "false_flags": 0,
-   "wrong": 0,
-   "false_flag_rate": 0.0,
-   "by_kind": {
-    "dropped_zero": {
-     "cases": 5,
-     "caught": 0,
-     "recovered": 0,
-     "silent": 5
-    },
-    "hindi_soundalike": {
-     "cases": 5,
-     "caught": 0,
-     "recovered": 0,
-     "silent": 5
-    },
-    "lakh_hazaar": {
-     "cases": 5,
-     "caught": 2,
-     "recovered": 0,
-     "silent": 3
-    },
-    "split_number": {
-     "cases": 5,
-     "caught": 4,
-     "recovered": 0,
-     "silent": 1
-    },
-    "teen_ty": {
-     "cases": 5,
      "caught": 3,
      "recovered": 0,
      "silent": 2
+    },
+    "hindi_soundalike": {
+     "cases": 5,
+     "caught": 4,
+     "recovered": 0,
+     "silent": 1
+    },
+    "lakh_hazaar": {
+     "cases": 5,
+     "caught": 4,
+     "recovered": 0,
+     "silent": 1
+    },
+    "split_number": {
+     "cases": 5,
+     "caught": 5,
+     "recovered": 0,
+     "silent": 0
+    },
+    "teen_ty": {
+     "cases": 5,
+     "caught": 5,
+     "recovered": 0,
+     "silent": 0
     }
    }
   }
@@ -163,7 +163,7 @@
    "field": "tenure_months",
    "meant": "eighteen months",
    "heard": "eighty months",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E09",
@@ -172,7 +172,7 @@
    "field": "tenure_months",
    "meant": "thirty months",
    "heard": "thirteen months",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E10",
@@ -181,7 +181,7 @@
    "field": "age",
    "meant": "nineteen",
    "heard": "ninety",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E11",
@@ -190,7 +190,7 @@
    "field": "monthly_income",
    "meant": "pandrah hazaar",
    "heard": "pachaas hazaar",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E12",
@@ -199,7 +199,7 @@
    "field": "monthly_income",
    "meant": "pachaas hazaar kamata hoon",
    "heard": "pandrah hazaar kamata hoon",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E13",
@@ -208,7 +208,7 @@
    "field": "monthly_income",
    "meant": "pachees hazaar",
    "heard": "pachaas hazaar",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E14",
@@ -217,7 +217,7 @@
    "field": "loan_amount",
    "meant": "pachaas hazaar chahiye",
    "heard": "pachees hazaar chahiye",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E15",
@@ -226,7 +226,7 @@
    "field": "loan_amount",
    "meant": "saath hazaar",
    "heard": "saat hazaar",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E16",
@@ -253,7 +253,7 @@
    "field": "other_loans_emi",
    "meant": "pandrah sau",
    "heard": "pachaas sau",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E19",
@@ -262,7 +262,7 @@
    "field": "tenure_months",
    "meant": "pandrah mahine",
    "heard": "pachaas mahine",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E20",
@@ -271,7 +271,7 @@
    "field": "age",
    "meant": "pachees saal",
    "heard": "pachaas saal",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E21",
@@ -280,7 +280,7 @@
    "field": "loan_amount",
    "meant": "3 lakh",
    "heard": "3 hazaar",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E22",
@@ -289,7 +289,7 @@
    "field": "loan_amount",
    "meant": "do lakh chahiye",
    "heard": "do hazaar chahiye",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E23",
@@ -307,7 +307,7 @@
    "field": "loan_amount",
    "meant": "5 lakh ka loan",
    "heard": "5 hazaar ka loan",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E25",
@@ -334,7 +334,7 @@
    "field": "monthly_income",
    "meant": "1 lakh",
    "heard": "1 hazaar",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E28",
@@ -352,7 +352,7 @@
    "field": "other_loans_outstanding",
    "meant": "2 lakh baaki hai",
    "heard": "2 hazaar baaki hai",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E30",
@@ -370,7 +370,7 @@
    "field": "loan_amount",
    "meant": "50000",
    "heard": "5000",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E32",
@@ -397,7 +397,7 @@
    "field": "loan_amount",
    "meant": "80000 rupaye",
    "heard": "8000 rupaye",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E35",
@@ -406,7 +406,7 @@
    "field": "monthly_income",
    "meant": "25000",
    "heard": "2500",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E36",
@@ -415,7 +415,7 @@
    "field": "monthly_income",
    "meant": "meri salary 40000 hai",
    "heard": "meri salary 4000 hai",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E37",
@@ -424,7 +424,7 @@
    "field": "monthly_income",
    "meant": "18000",
    "heard": "1800",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E38",
@@ -433,7 +433,7 @@
    "field": "other_loans_emi",
    "meant": "4000",
    "heard": "400",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E39",
@@ -442,7 +442,7 @@
    "field": "other_loans_emi",
    "meant": "EMI 2500 hai",
    "heard": "EMI 250 hai",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E40",
@@ -460,7 +460,7 @@
    "field": "loan_amount",
    "meant": "1,50,000",
    "heard": "1 50,000",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E42",
@@ -478,7 +478,7 @@
    "field": "loan_amount",
    "meant": "dedh lakh",
    "heard": "1 lakh 50",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E44",
@@ -487,7 +487,7 @@
    "field": "loan_amount",
    "meant": "3,20,000",
    "heard": "3 20,000",
-   "outcome": "silent"
+   "outcome": "caught"
   },
   {
    "id": "E45",
@@ -667,7 +667,7 @@
    "field": "monthly_income",
    "meant": "pachaas hazaar",
    "heard": "pachaas hazaar",
-   "outcome": "clean"
+   "outcome": "false_flag"
   },
   {
    "id": "C15",
@@ -676,7 +676,7 @@
    "field": "monthly_income",
    "meant": "pandrah hazaar",
    "heard": "pandrah hazaar",
-   "outcome": "clean"
+   "outcome": "false_flag"
   },
   {
    "id": "C16",
